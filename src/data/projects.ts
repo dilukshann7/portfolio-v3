@@ -58,7 +58,7 @@ export const projects: Project[] = [
 	{
 		slug: "noxhd-ui",
 		year: "2024",
-		status: "Live",
+		status: "Archived",
 		name: "NoxHD UI",
 		description: "A beautifully designed UI library for Next.js used by 500+ developers.",
 		seoTitle: "NoxHD UI: Next.js Component Library | Dilukshan Niranjan",
@@ -77,7 +77,7 @@ export const projects: Project[] = [
 		],
 		highlights: ["500+ developers", "Reusable components", "Frontend polish"],
 		image: "/projects/noxhdui.jpg",
-		links: [{ label: "View repository", href: "https://github.com/Nox-HD/ui", type: "repository" }],
+		links: [],
 	},
 	{
 		slug: "termicord",

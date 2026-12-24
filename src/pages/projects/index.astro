@@ -92,7 +92,7 @@ const structuredData = {
 										))}
 									</div>
 									<div class="project-actions">
-										<a class="project-access" data-link-type={primaryLink.type} href={primaryLink.href} target="_blank" rel="noreferrer">{primaryLink.label} <span>↗</span></a>
+										{primaryLink && <a class="project-access" data-link-type={primaryLink.type} href={primaryLink.href} target="_blank" rel="noreferrer">{primaryLink.label} <span>↗</span></a>}
 										<a class="case-study-link" href={`/projects/${project.slug}/`}>Case study <span>→</span></a>
 									</div>
 								</div>
