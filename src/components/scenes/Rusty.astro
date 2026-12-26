@@ -1,0 +1,231 @@
+---
+const size = "4.2 GB";
+---
+
+<div class="rusty" data-rusty>
+	<p class="name">holiday-footage.zip<span>{size}</span></p>
+	<p class="percent"><span data-rusty-percent>38</span>%</p>
+	<canvas data-rusty-canvas aria-hidden="true"></canvas>
+	<p class="state" data-rusty-state>16 connections</p>
+	<button type="button" data-rusty-toggle>Pause</button>
+</div>
+
+<style>
+	.rusty {
+		position: absolute;
+		inset: 0;
+	}
+
+	.name {
+		position: absolute;
+		top: 1.9em;
+		left: 1.79em;
+		font-size: 2.8em;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+	}
+
+	.name span {
+		display: block;
+		font-weight: 400;
+	}
+
+	.percent {
+		position: absolute;
+		top: 0.22em;
+		right: 0.36em;
+		font-size: 13em;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.06em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	canvas {
+		position: absolute;
+		top: 19em;
+		left: 5em;
+		width: 90em;
+		height: 31em;
+	}
+
+	.state {
+		position: absolute;
+		bottom: 1.9em;
+		left: 2em;
+		font-size: 2.5em;
+	}
+
+	button {
+		position: absolute;
+		right: 2em;
+		bottom: 1.6em;
+		padding: 0.4em 0.9em 0.5em;
+		font-size: 2.5em;
+		font-weight: 500;
+		color: #ff8147;
+		background: #200f05;
+	}
+
+	@container (max-width: 480px) {
+		.name {
+			top: 1.35em;
+			left: 1.3em;
+			font-size: 2.6em;
+		}
+
+		.percent {
+			top: 0.3em;
+			right: 0.35em;
+			font-size: 10em;
+		}
+
+		canvas {
+			top: 16em;
+			left: 3.5em;
+			width: 51.8em;
+			height: 32em;
+		}
+
+		.state {
+			left: 1.4em;
+			bottom: 1.6em;
+		}
+
+		button {
+			right: 1.4em;
+			bottom: 1.3em;
+		}
+	}
+</style>
+
+<script>
+	import { motionOn, mount, whileVisible } from "../../scripts/motion";
+
+	/** A connection fetches the blocks from `at` up to `end`. */
+	type Part = { at: number; end: number; speed: number };
+
+	mount("[data-rusty]", (root) => {
+		const canvas = root.querySelector<HTMLCanvasElement>("[data-rusty-canvas]")!;
+		const percent = root.querySelector<HTMLElement>("[data-rusty-percent]")!;
+		const state = root.querySelector<HTMLElement>("[data-rusty-state]")!;
+		const button = root.querySelector<HTMLButtonElement>("[data-rusty-toggle]")!;
+		const context = canvas.getContext("2d")!;
+		const COUNT = 16;
+		let columns = 48;
+		let rows = 16;
+		let total = columns * rows;
+		let done = new Uint8Array(total);
+		let parts: Part[] = [];
+		let paused = false;
+		let rest = 0;
+
+		const pace = () => 6 + Math.random() * 12;
+		const start = (share: number) => {
+			done = new Uint8Array(total);
+			const span = total / COUNT;
+			parts = Array.from({ length: COUNT }, (_, i) => {
+				const from = Math.round(i * span);
+				const end = Math.round((i + 1) * span);
+				const at = from + (end - from) * share * (0.45 + (((i * 7) % COUNT) / COUNT) * 1.1);
+				done.fill(1, from, Math.floor(at));
+				return { at, end, speed: pace() };
+			});
+		};
+
+		const draw = () => {
+			const { width, height } = canvas;
+			const gap = Math.max(1, Math.round(width / columns / 7));
+			const w = (width + gap) / columns;
+			const h = (height + gap) / rows;
+			context.clearRect(0, 0, width, height);
+			let sum = 0;
+			for (let i = 0; i < total; i++) {
+				sum += done[i];
+				context.fillStyle = done[i] ? "#200f05" : "rgb(32 15 5 / 0.16)";
+				context.fillRect((i % columns) * w, Math.floor(i / columns) * h, w - gap, h - gap);
+			}
+			context.fillStyle = "#fff";
+			parts.forEach(({ at, end }) => {
+				const i = Math.floor(at);
+				if (i < end) context.fillRect((i % columns) * w, Math.floor(i / columns) * h, w - gap, h - gap);
+			});
+			const share = String(Math.floor((sum / total) * 100));
+			if (percent.textContent !== share) percent.textContent = share;
+		};
+
+		const step = (delta: number) => {
+			if (rest > 0) {
+				rest -= delta;
+				if (rest <= 0) start(0);
+				return;
+			}
+			parts.forEach((part) => {
+				if (part.at < part.end) {
+					const next = Math.min(part.end, part.at + part.speed * delta);
+					done.fill(1, Math.floor(part.at), Math.floor(next));
+					part.at = next;
+					return;
+				}
+				// Finished early: take over half of whatever has the most left.
+				const slow = parts.reduce((a, b) => (b.end - b.at > a.end - a.at ? b : a));
+				if (slow.end - slow.at < 3) return;
+				const middle = Math.ceil((slow.at + slow.end) / 2);
+				part.at = middle;
+				part.end = slow.end;
+				part.speed = pace();
+				slow.end = middle;
+			});
+			if (parts.every(({ at, end }) => at >= end)) {
+				done.fill(1);
+				rest = 1.8;
+			}
+		};
+
+		const label = () => {
+			state.textContent = paused ? "Paused. Nothing is lost." : `${COUNT} connections`;
+			button.textContent = paused ? "Resume" : "Pause";
+		};
+		button.addEventListener("click", () => {
+			paused = !paused;
+			label();
+			if (!paused && !motionOn()) {
+				step(4);
+				draw();
+			}
+		});
+
+		const resize = new ResizeObserver(() => {
+			const ratio = Math.min(2, window.devicePixelRatio || 1);
+			canvas.width = Math.round(canvas.clientWidth * ratio);
+			canvas.height = Math.round(canvas.clientHeight * ratio);
+			const wide = canvas.clientWidth > canvas.clientHeight * 2;
+			if ((columns === 48) !== wide || !parts.length) {
+				columns = wide ? 48 : 26;
+				rows = 16;
+				total = columns * rows;
+				start(0.38);
+			}
+			draw();
+		});
+		resize.observe(canvas);
+
+		const stop = whileVisible(root, () => {
+			if (!motionOn()) return () => {};
+			let before = performance.now();
+			let frame = requestAnimationFrame(function tick(now) {
+				if (!paused) {
+					step(Math.min(0.05, (now - before) / 1000));
+					draw();
+				}
+				before = now;
+				frame = requestAnimationFrame(tick);
+			});
+			return () => cancelAnimationFrame(frame);
+		});
+		return () => {
+			stop();
+			resize.disconnect();
+		};
+	});
+</script>

@@ -1,0 +1,107 @@
+---
+const houses = Array.from({ length: 60 }, (_, i) => ({
+	x: (i % 12) * 15 + (Math.floor(i / 12) % 2) * 7.5,
+	y: Math.floor(i / 12) * 13.5,
+	state: (i * 7) % 5 < 2 ? 2 : (i * 7) % 5 < 4 ? 1 : 0,
+}));
+const count = (state: number) => houses.filter((house) => house.state === state).length;
+const steps = ["Submitted", "Checked", "Approved"];
+---
+
+<div class="census" data-census>
+	<svg viewBox="-1 -1 187.5 68" aria-hidden="true">
+		<defs>
+			<g id="census-house">
+				<path d="M0 5 6 0l6 5v6H0z" />
+				<path class="door" d="M4.8 11V7h2.4v4" />
+			</g>
+		</defs>
+		{houses.map(({ x, y, state }) => <use href="#census-house" x={x} y={y} data-house data-state={state} />)}
+	</svg>
+	<dl>
+		{steps.map((step, state) => <div><dt>{step}</dt><dd data-census-count>{count(state)}</dd></div>)}
+	</dl>
+</div>
+
+<style>
+	.census {
+		position: absolute;
+		inset: 0;
+	}
+
+	svg {
+		position: absolute;
+		top: 5em;
+		left: 5em;
+		width: 90em;
+		overflow: visible;
+	}
+
+	use {
+		stroke: #0b2340;
+		stroke-width: 0.9;
+		stroke-linejoin: round;
+		transition: fill 0.5s ease;
+	}
+
+	use[data-state="0"] { fill: transparent; }
+	use[data-state="1"] { fill: #fff; }
+	use[data-state="2"] { fill: #0b2340; }
+
+	dl {
+		position: absolute;
+		inset: auto 5em 4em;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	dt {
+		font-size: 2.3em;
+	}
+
+	dd {
+		font-size: 8em;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.05em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@container (max-width: 480px) {
+		svg {
+			top: 4em;
+			left: 3.5em;
+			width: 82em;
+		}
+
+		dl {
+			inset: auto 3.5em 3.5em;
+		}
+
+		dt {
+			font-size: 2.5em;
+		}
+
+		dd {
+			font-size: 7.5em;
+		}
+	}
+</style>
+
+<script>
+	import { autoplay, mount } from "../../scripts/motion";
+
+	mount("[data-census]", (root) => {
+		const houses = [...root.querySelectorAll<SVGUseElement>("[data-house]")];
+		const counts = [...root.querySelectorAll<HTMLElement>("[data-census-count]")];
+		let turn = 0;
+		return autoplay(root, 260, () => {
+			// Forms move forward one step; an approved house hands in a new one now and then.
+			turn += 17;
+			const house = houses[turn % houses.length];
+			const next = (Number(house.dataset.state) + 1) % 3;
+			house.dataset.state = String(next);
+			counts.forEach((count, state) => (count.textContent = String(houses.filter((h) => h.dataset.state === String(state)).length)));
+		});
+	});
+</script>

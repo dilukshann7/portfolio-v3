@@ -1,10 +1,9 @@
 ---
-import { projects } from "../../data/projects";
-import SeoHead from "../../components/SeoHead.astro";
-import TerminalTextReveal from "../../components/TerminalTextReveal.astro";
-import { ClientRouter } from "astro:transitions";
+import ProjectTile from "../../components/ProjectTile.astro";
+import { alsoBuilt, projects } from "../../data/projects";
+import Base from "../../layouts/Base.astro";
 
-const seoDescription = "Explore full-stack, AI, SaaS, developer tooling, and UI engineering projects built by Dilukshan Niranjan, with case studies, stacks, and live links.";
+const seoDescription = "All projects by Dilukshan Niranjan: AI products, a 3D product viewer, desktop apps in Rust and Electron, and web apps, with case studies, stacks and live links.";
 const structuredData = {
 	"@context": "https://schema.org",
 	"@graph": [
@@ -41,179 +40,73 @@ const structuredData = {
 };
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<SeoHead
-			title="Software Projects & Case Studies | Dilukshan Niranjan"
-			description={seoDescription}
-			pathname="/projects/"
-			image="/projects/noxhdui.jpg"
-			imageAlt="A selection of software projects by Dilukshan Niranjan"
-			structuredData={structuredData}
-		/>
-		<ClientRouter />
-	</head>
-	<body>
-		<div class="page-shell">
-			<header class="site-header">
-				<a class="wordmark" href="/" aria-label="Dilukshan Niranjan home">DN<span>.</span></a>
-				<nav aria-label="Primary navigation">
-					<a href="/#expertise">Expertise</a>
-					<a href="/projects/" aria-current="page">Projects</a>
-					<a href="/certifications/">Certifications</a>
-					<a href="/#contact">Contact</a>
-				</nav>
-				<a class="header-button dark" href="/#contact">＋</a>
-			</header>
-
-			<main>
-				<section class="intro">
-					<p class="section-kicker">01 / Selected work</p>
-					<div class="intro-grid"><h1>Software projects<br />&amp; case studies.</h1><p>I build AI-assisted products, internal tools, and focused interfaces. I care about how they work and how they feel to use.</p></div>
-				</section>
-
-				<section class="project-list" aria-label="Project list">
-					{projects.map((project) => {
-						const primaryLink = project.links[0];
-
-						return (
-							<article class="project-row">
-								<div class="project-meta"><span>{project.year}</span><span>{project.status}</span></div>
-								<div class="project-title">
-									<a href={`/projects/${project.slug}/`}><h2>{project.name}</h2></a>
-									<p class="system">{project.system}</p>
-								</div>
-								<div class="project-summary">
-									<p class="description">{project.description}</p>
-									<div class="project-stack" aria-label={`${project.name} technology stack`} data-no-text-reveal>
-										{project.stack.map((technology) => (
-											<span class="technology"><img src={technology.icon} alt="" aria-hidden="true" /><span>{technology.name}</span></span>
-										))}
-									</div>
-									<div class="project-actions">
-										{primaryLink && <a class="project-access" data-link-type={primaryLink.type} href={primaryLink.href} target="_blank" rel="noreferrer">{primaryLink.label} <span>↗</span></a>}
-										<a class="case-study-link" href={`/projects/${project.slug}/`}>Case study <span>→</span></a>
-									</div>
-								</div>
-								<a class="row-arrow" href={`/projects/${project.slug}/`} aria-label={`View ${project.name} case study`}>↗</a>
-								<span class="project-hover-preview" aria-hidden="true"><img src={project.image} alt="" width="1920" height="1279" loading="lazy" decoding="async" /></span>
-							</article>
-						);
-					})}
-				</section>
-			</main>
-
-			<footer class="footer">
-				<div><p class="section-kicker">02 / Start a conversation</p><h2>Have something<br />in mind?</h2></div>
-				<div class="footer-contact"><a class="email-link" href="mailto:info@dilukshan.dev">info@dilukshan.dev <span>↗</span></a><div class="footer-links"><a href="https://www.pinterest.com/dilukshandev/" target="_blank" rel="noreferrer">Pinterest</a><a href="https://www.behance.net/Dilukshan/services" target="_blank" rel="noreferrer">Behance</a><a href="https://instagram.com/dilukshan.dev" target="_blank" rel="noreferrer">Instagram</a><a href="https://github.com/dilukshann7" target="_blank" rel="noreferrer">GitHub</a><a href="https://linkedin.com/in/dilukshann7" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://x.com/dilukshann7" target="_blank" rel="noreferrer">X / Twitter</a></div></div>
-			</footer>
-		</div>
-		<TerminalTextReveal />
-	</body>
-</html>
+<Base
+	title="Software Projects & Case Studies | Dilukshan Niranjan"
+	description={seoDescription}
+	pathname="/projects/"
+	image={projects[2].image}
+	imageAlt="A selection of software projects by Dilukshan Niranjan"
+	structuredData={structuredData}
+>
+	<h1>Work</h1>
+	<ol>
+		{projects.map((project) => (
+			<li><ProjectTile project={project} dated /></li>
+		))}
+	</ol>
+	<section aria-labelledby="also">
+		<h2 id="also">Also built</h2>
+		<ul>
+			{alsoBuilt.map((item) => <li><a class="link" href={item.href} target="_blank" rel="noreferrer">{item.name}</a> <span>{item.note}</span></li>)}
+		</ul>
+	</section>
+</Base>
 
 <style>
-	:root { --motion-ease: cubic-bezier(.22,.61,.36,1); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; color: #111; background: #f7f7f3; font-synthesis: none; }
-	* { box-sizing: border-box; }
-	html { scroll-behavior: smooth; }
-	body { margin: 0; min-width: 320px; overflow-x: clip; background: #f7f7f3; }
-	a { color: inherit; text-decoration: none; }
-	.page-shell { width: 100%; margin: 0; background: #f7f7f3; }
-	.site-header { position: sticky; top: 0; z-index: 10; min-height: 90px; padding: 0 6.5%; display: flex; align-items: center; justify-content: space-between; gap: 28px; border-bottom: 1px solid rgba(17,17,17,.08); background: radial-gradient(ellipse at 14% -80%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.58) 34%, transparent 62%), radial-gradient(ellipse at 86% 180%, rgba(214,224,232,.4) 0%, transparent 55%), linear-gradient(110deg, rgba(255,255,255,.74) 0%, rgba(238,243,247,.48) 52%, rgba(255,255,255,.72) 100%); backdrop-filter: blur(30px) saturate(190%) contrast(104%); -webkit-backdrop-filter: blur(30px) saturate(190%) contrast(104%); box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(255,255,255,.45), 0 14px 34px rgba(17,17,17,.085); }
-	.wordmark { font-size: 20px; font-weight: 600; letter-spacing: -.08em; }
-	.wordmark span { color: #70706b; }
-	nav { display: flex; align-items: center; gap: clamp(18px, 2.1vw, 34px); margin: 0 auto; }
-	nav a, .section-kicker, .project-meta { font-size: 12px; line-height: 1.35; }
-	nav a { color: #55554f; }
-	.header-button { min-width: 30px; padding: 8px 9px; border: 1px solid #111; border-radius: 7px; color: #fff; background: #111; font-size: 12px; text-align: center; }
-	.intro { padding: 134px 8.5% 108px; background: #fff; }
-	.section-kicker { margin: 0 0 20px; color: #8d8d85; text-transform: uppercase; letter-spacing: .08em; }
-	.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10%; align-items: end; }
-	h1, h2, h3, p { margin: 0; }
-	h1 { font-size: clamp(56px, 8vw, 116px); font-weight: 400; line-height: .9; letter-spacing: -.085em; }
-	.intro-grid > p { max-width: 480px; padding-bottom: 7px; color: #85857e; font-size: 17px; line-height: 1.6; }
-	.project-list { padding: 0 8.5% 118px; background: #f5f5f0; }
-	.project-row { position: relative; min-height: 180px; padding: 28px 0; display: grid; grid-template-columns: 15% 25% 1fr 30px; gap: 24px; align-items: center; border-top: 1px solid #dcdcd5; overflow: hidden; transform: translate3d(0, 0, 0); transition: transform .78s var(--motion-ease); }
-	.project-row:last-child { border-bottom: 1px solid #dcdcd5; }
-	.project-row::before { content: ""; position: absolute; left: 0; bottom: 0; z-index: 2; width: 100%; height: 2px; background: #111; transform: scaleX(0); transform-origin: left center; transition: transform .78s var(--motion-ease); }
-	.project-row::after { content: ""; position: absolute; inset: 0; z-index: 0; background: #ecece6; opacity: 0; transform: scale(.985); transition: opacity .42s ease, transform .72s var(--motion-ease); pointer-events: none; }
-	.project-row:hover { transform: translate3d(3px, 0, 0); }
-	.project-row:hover::before { transform: scaleX(1); }
-	.project-row:hover::after { opacity: 1; transform: scale(1); }
-	.project-row > *:not(.project-hover-preview) { position: relative; z-index: 1; transition: transform .72s var(--motion-ease), color .45s ease, opacity .45s ease; }
-	.project-row:hover .project-meta { color: #111; transform: translateX(4px); }
-	.project-row:hover h2 { transform: translateX(7px); }
-	.project-row:hover .description { color: #5f5f59; transform: translateX(4px); }
-	.project-row:hover .row-arrow { transform: translate3d(-3px, -2px, 0) rotate(-45deg) scale(1.12); }
-	.project-hover-preview { position: absolute; top: 50%; right: 70px; z-index: 2; width: 165px; height: 98px; overflow: hidden; border: 1px solid rgba(17,17,17,.12); border-radius: 8px; opacity: 0; pointer-events: none; will-change: transform, opacity; transform: translate3d(20px, -50%, 0) scale(.94); transition: opacity .48s ease .06s, transform .74s cubic-bezier(.4,0,.2,1); box-shadow: 0 12px 28px rgba(17,17,17,.12); }
-	.project-hover-preview img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.045); transition: transform .78s cubic-bezier(.4,0,.2,1); }
-	.project-row:hover .project-hover-preview { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); transition: opacity .42s ease, transform .82s var(--motion-ease); }
-	.project-row:hover .project-hover-preview img { transform: scale(1); transition: transform .82s var(--motion-ease); }
-	.project-row:active { transform: scale(.99); }
-	.project-meta { display: flex; flex-wrap: wrap; gap: 9px; color: #8b8b83; text-transform: uppercase; }
-	.project-meta span + span::before { content: '·'; margin-right: 9px; color: #b6b6ae; }
-	.project-title a { display: inline-block; }
-	.project-row h2 { font-size: clamp(24px, 3vw, 42px); font-weight: 400; letter-spacing: -.07em; }
-	.system { margin-top: 7px; color: #989890; font-size: 13px; }
-	.project-summary { display: grid; gap: 14px; }
-	.description { max-width: 500px; color: #8c8c84; font-size: 15px; line-height: 1.5; }
-	.project-stack { display: flex; flex-wrap: wrap; gap: 10px 18px; max-width: 590px; }
-	.technology { min-height: 22px; display: inline-flex; align-items: center; gap: 7px; color: #6f6f68; font-size: 11px; line-height: 1; transition: color .25s ease, transform .3s var(--motion-ease); }
-	.technology:hover { color: #111; transform: translateY(-1px); }
-	.technology img { width: 18px; height: 18px; display: block; flex: 0 0 18px; object-fit: contain; }
-	.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-	.project-access, .case-study-link { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; transition: transform .3s var(--motion-ease), color .25s ease, background .25s ease; }
-	.project-access { padding: 8px 10px; border: 1px solid #d1d1ca; border-radius: 6px; color: #5e5e58; background: #fafaf7; }
-	.project-access[data-link-type="live"] { border-color: #111; color: #fff; background: #111; }
-	.project-access:hover, .case-study-link:hover { transform: translateY(-2px); }
-	.project-access:not([data-link-type="live"]):hover { color: #111; border-color: #aaa9a1; }
-	.project-access[data-link-type="live"]:hover { background: #2b2b28; }
-	.case-study-link { padding-bottom: 4px; border-bottom: 1px solid #c9c9c1; color: #77776f; }
-	.row-arrow { justify-self: end; font-size: 24px; }
-	.footer { min-height: 560px; padding: 142px 8.5% 104px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 10%; align-items: center; color: #fff; background: #111; }
-	.footer .section-kicker { color: #8e8e87; }
-	.footer h2 { max-width: 820px; font-size: clamp(46px, 6.5vw, 98px); font-weight: 400; line-height: .94; letter-spacing: -.085em; }
-	.footer-contact { align-self: center; }
-	.email-link { display: inline-flex; align-items: center; gap: 20px; padding-bottom: 13px; border-bottom: 1px solid #777; font-size: clamp(22px, 2vw, 30px); letter-spacing: -.05em; }
-	.email-link span { font-size: 17px; }
-	.footer-links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 28px; color: #a2a29c; font-size: 15px; }
-	@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } .project-row:hover { transform: none; } .project-row:hover::before { transform: none; } .project-row:hover::after { opacity: 0; transform: none; } .project-row:hover .project-hover-preview { opacity: 0; transform: translate3d(20px, -50%, 0) scale(.94); } }
-	@media (prefers-reduced-transparency: reduce) { .site-header { border-bottom-color: #f0f0eb; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; } }
-	@media (hover: none), (pointer: coarse) { .project-hover-preview { display: none; } .project-row:hover { transform: none; } .project-row:hover::before { transform: scaleX(0); } .project-row:hover::after { opacity: 0; } .project-row:hover .project-meta, .project-row:hover h2, .project-row:hover .description, .project-row:hover .row-arrow { transform: none; } }
-	@media (max-width: 760px) {
-		.site-header { min-height: 72px; padding: 0 7%; }
-		.header-button { width: 44px; min-width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
-		nav { gap: 12px; }
-		nav a:nth-child(n+3) { display: none; }
-		.intro { padding: 86px 9% 78px; }
-		.intro-grid { grid-template-columns: 1fr; gap: 34px; }
-		.intro-grid > p { font-size: 16px; }
-		.project-list { padding: 0 9% 82px; }
-		.project-row { min-height: 0; padding: 30px 0; grid-template-columns: minmax(0, 1fr) 44px; gap: 12px 10px; }
-		.project-hover-preview { display: none; }
-		.project-meta { grid-column: 1 / -1; }
-		.project-title, .project-summary { grid-column: 1; }
-		.row-arrow { width: 44px; height: 44px; display: grid; place-items: center; grid-column: 2; grid-row: 2 / span 2; align-self: start; }
-		.project-access, .case-study-link { min-height: 44px; display: inline-flex; align-items: center; }
-		.footer { grid-template-columns: 1fr; gap: 54px; min-height: 0; padding: 96px 9% 76px; }
-		.footer-contact { align-self: start; }
+	h1 {
+		padding: clamp(110px, 12vw, 200px) var(--pad) clamp(28px, 3vw, 52px);
+		font-size: clamp(72px, 17vw, 300px);
+		letter-spacing: -0.055em;
+		line-height: 0.82;
+		margin-left: -0.05em;
 	}
-	@media (max-width: 500px) {
-		.site-header { min-height: 64px; padding: 0 clamp(20px, 6.5vw, 28px); }
-		nav { display: none; }
-		.intro { padding: 64px clamp(20px, 6.5vw, 28px) 58px; }
-		.intro-grid { gap: 26px; }
-		.intro-grid h1 { font-size: clamp(48px, 16vw, 72px); overflow-wrap: anywhere; }
-		.intro-grid > p { font-size: 15px; line-height: 1.65; }
-		.project-list { padding: 0 clamp(20px, 6.5vw, 28px) 72px; }
-		.project-row h2 { font-size: 28px; }
-		.description { font-size: 15px; line-height: 1.6; }
-		.project-stack { gap: 10px 14px; }
-		.project-actions { gap: 10px 14px; }
-		.footer { padding: 84px clamp(20px, 6.5vw, 28px) 68px; gap: 48px; }
-		.footer h2 { font-size: clamp(42px, 13vw, 58px); }
-		.email-link { max-width: 100%; gap: 12px; font-size: clamp(19px, 5.8vw, 23px); }
-		.footer-links { gap: 14px 20px; line-height: 1.4; }
+
+	ol {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(40px, 4.4vw, 80px) var(--gap);
+		margin: 0 var(--pad);
+	}
+
+	section {
+		display: grid;
+		grid-template-columns: 5fr 7fr;
+		gap: 24px var(--gap);
+		padding: clamp(64px, 8vw, 140px) var(--pad) var(--section);
+	}
+
+	section h2 {
+		font-size: clamp(30px, 3.6vw, 64px);
+	}
+
+	section ul {
+		display: grid;
+		gap: 0.5em;
+		font-size: var(--text-lg);
+		letter-spacing: -0.01em;
+	}
+
+	section li span {
+		color: var(--soft);
+	}
+
+	@media (max-width: 800px) {
+		ol {
+			grid-template-columns: 1fr;
+		}
+
+		section {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

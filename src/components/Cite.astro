@@ -1,0 +1,50 @@
+---
+import { projects, tone } from "../data/projects";
+
+interface Props {
+	refs: number[];
+}
+
+const cited = Astro.props.refs.map((ref) => projects.find((project) => project.ref === ref)!);
+---
+
+<span class="cites">{cited.map((project) => (
+	<a href={`/projects/${project.slug}/`} data-cite={project.ref} style={tone(project)} aria-label={`Source ${project.ref}: ${project.name}`}>{project.ref}</a>
+))}</span>
+
+<style>
+	.cites {
+		display: inline-flex;
+		gap: 4px;
+		margin-left: 10px;
+		vertical-align: 0.5em;
+		font-family: var(--mono);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0;
+	}
+
+	a {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-width: 24px;
+		height: 24px;
+		color: var(--panel-ink);
+		background: var(--panel);
+		transition: transform 0.35s var(--out);
+	}
+
+	/* A comfortable touch target around a small number. */
+	a::after {
+		content: "";
+		position: absolute;
+		inset: -10px -2px;
+	}
+
+	a:hover,
+	a:focus-visible {
+		transform: translateY(-4px);
+	}
+</style>

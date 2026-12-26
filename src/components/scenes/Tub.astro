@@ -1,0 +1,364 @@
+---
+const finishes = [
+	{ name: "Snow and slate", shell: "#eef1f8", cabinet: "#3b414f" },
+	{ name: "Graphite and oak", shell: "#5b6172", cabinet: "#a8754a" },
+	{ name: "Sand and ink", shell: "#dcc9ac", cabinet: "#22263a" },
+];
+---
+
+<div class="tub" data-tub>
+	<canvas data-tub-canvas role="slider" tabindex="0" aria-label="Turn the hot tub" aria-valuemin="0" aria-valuemax="359" aria-valuenow="35" aria-valuetext="35 degrees"></canvas>
+	<p class="hint" data-tub-hint>Drag to spin</p>
+	<div class="finishes" role="group" aria-label="Finish">
+		{finishes.map(({ name, shell, cabinet }, index) => (
+			<button type="button" data-finish data-shell={shell} data-cabinet={cabinet} aria-pressed={index === 0 ? "true" : "false"} aria-label={name} style={`--a:${shell};--b:${cabinet}`}></button>
+		))}
+	</div>
+</div>
+
+<style>
+	.tub {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(48% 40% at 50% 66%, #1c2f8a 0%, #0f1740 45%, transparent 100%);
+	}
+
+	canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+		cursor: grab;
+		touch-action: pan-y;
+		outline-offset: -6px;
+	}
+
+	canvas:active {
+		cursor: grabbing;
+	}
+
+	.hint {
+		position: absolute;
+		bottom: 2.6em;
+		left: 50%;
+		padding: 0.4em 0.7em 0.45em;
+		font-size: 2.2em;
+		font-weight: 500;
+		color: #0a0d18;
+		background: #fff;
+		pointer-events: none;
+		transform: translateX(-50%);
+		transition: opacity 0.3s ease;
+	}
+
+	.hint.is-done {
+		opacity: 0;
+	}
+
+	.finishes {
+		position: absolute;
+		right: 4em;
+		bottom: 4em;
+		display: flex;
+		gap: 1.6em;
+	}
+
+	.finishes button {
+		width: 5.6em;
+		height: 5.6em;
+		background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+		transition: transform 0.4s var(--out);
+	}
+
+	.finishes button:hover {
+		transform: translateY(-0.5em);
+	}
+
+	.finishes button[aria-pressed="true"] {
+		outline: 0.35em solid #fff;
+		outline-offset: 0.5em;
+	}
+
+	@container (max-width: 480px) {
+		.hint {
+			bottom: 2em;
+			left: 1.4em;
+			font-size: 2.6em;
+			transform: none;
+		}
+
+		.finishes button {
+			width: 7em;
+			height: 7em;
+		}
+	}
+</style>
+
+<script>
+	import { motionOn, mount, whileVisible } from "../../scripts/motion";
+
+	type Point = [number, number, number];
+	type Color = [number, number, number];
+
+	const AROUND = 72;
+	const LIGHT: Point = [-0.45, 0.72, 0.53];
+	const hex = (value: string): Color => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)) as Color;
+
+	// The tub is a stack of rounded squares: [size, height], from the foot of the
+	// cabinet up over the rim and down into the seat and the footwell.
+	const CABINET: Array<[number, number]> = [0, 0.13, 0.26, 0.39, 0.52, 0.65].map((y) => [0.965, y]);
+	const RIM: Array<[number, number]> = [[1.02, 0.65], [1.03, 0.73], [0.995, 0.77], [0.86, 0.77], [0.82, 0.73]];
+	const BASIN: Array<[number, number]> = [[0.82, 0.73], [0.77, 0.42], [0.5, 0.38], [0.45, 0.08]];
+	const WATER = 0.62;
+
+	const ring = (index: number, size: number, y: number): Point => {
+		const angle = (index / AROUND) * Math.PI * 2;
+		const c = Math.cos(angle);
+		const s = Math.sin(angle);
+		const n = 0.36;
+		return [Math.sign(c) * Math.abs(c) ** n * size * 1.12, y - 0.36, Math.sign(s) * Math.abs(s) ** n * size];
+	};
+
+	mount("[data-tub]", (root) => {
+		const canvas = root.querySelector<HTMLCanvasElement>("[data-tub-canvas]")!;
+		const hint = root.querySelector<HTMLElement>("[data-tub-hint]")!;
+		const finishes = [...root.querySelectorAll<HTMLButtonElement>("[data-finish]")];
+		const context = canvas.getContext("2d")!;
+		let shell = hex(finishes[0].dataset.shell!);
+		let cabinet = hex(finishes[0].dataset.cabinet!);
+		let shellTo = shell;
+		let cabinetTo = cabinet;
+		let yaw = 0.61;
+		let speed = 0;
+		let time = 0;
+		let held = false;
+		let touched = false;
+		let running = false;
+		let frame = 0;
+		let before = 0;
+
+		const draw = () => {
+			const { width, height } = canvas;
+			if (!width || !height) return;
+			context.clearRect(0, 0, width, height);
+			const scale = Math.min(width * 0.335, height * 0.43);
+			const cos = Math.cos(yaw);
+			const sin = Math.sin(yaw);
+			const tiltC = Math.cos(0.56);
+			const tiltS = Math.sin(0.56);
+
+			const project = ([x, y, z]: Point): [number, number] => {
+				const x1 = x * cos - z * sin;
+				const z1 = x * sin + z * cos;
+				const depth = 7 - (z1 * tiltC + y * tiltS);
+				const k = (7 / depth) * scale;
+				return [width / 2 + x1 * k, height * 0.5 - (y * tiltC - z1 * tiltS) * k];
+			};
+
+			const face = (points: Point[], color: Color, { shine = 1, alpha = 1, any = false } = {}) => {
+				const flat = points.map(project);
+				let area = 0;
+				flat.forEach(([x, y], i) => {
+					const [nx, ny] = flat[(i + 1) % flat.length];
+					area += x * ny - nx * y;
+				});
+				if (area >= 0 && !any) return;
+				const [a, b, , d] = points;
+				const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+				const v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+				const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+				const length = Math.hypot(...normal) || 1;
+				// The light stays with the camera, so faces brighten as they come round.
+				const nx = (normal[0] * cos - normal[2] * sin) / length;
+				const nz = (normal[0] * sin + normal[2] * cos) / length;
+				const lit = Math.max(0, nx * LIGHT[0] + (normal[1] / length) * LIGHT[1] + nz * LIGHT[2]);
+				const tone = (0.34 + 0.72 * lit) * shine;
+				context.fillStyle = context.strokeStyle = `rgb(${color.map((c) => Math.min(255, Math.round(c * tone))).join(" ")} / ${alpha})`;
+				context.beginPath();
+				flat.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
+				context.closePath();
+				context.fill();
+				if (alpha === 1) context.stroke();
+			};
+
+			const band = ([s0, y0]: [number, number], [s1, y1]: [number, number], color: (i: number) => Color, shine = 1) => {
+				for (let i = 0; i < AROUND; i++) face([ring(i, s0, y0), ring(i, s1, y1), ring(i + 1, s1, y1), ring(i + 1, s0, y0)], color(i), { shine });
+			};
+			const loop = (size: number, y: number, ripple = 0) => Array.from({ length: AROUND }, (_, i) => ring(i, size, y + (ripple ? Math.sin((i / AROUND) * Math.PI * 6 + time * 1.8) * ripple : 0)));
+			const trace = (points: Point[]) => {
+				context.beginPath();
+				points.map(project).forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
+				context.closePath();
+			};
+
+			context.lineWidth = Math.max(0.6, width / 1400);
+			context.lineJoin = "round";
+
+			// Shadow on the floor.
+			const [fx, fy] = project([0, -0.36, 0]);
+			const shadow = context.createRadialGradient(fx, fy, scale * 0.4, fx, fy, scale * 1.4);
+			shadow.addColorStop(0, "rgb(3 5 14 / 0.85)");
+			shadow.addColorStop(1, "rgb(3 5 14 / 0)");
+			context.save();
+			context.translate(0, fy * 0.45);
+			context.scale(1, 0.55);
+			context.fillStyle = shadow;
+			context.fillRect(0, 0, width, height * 2);
+			context.restore();
+
+			// Inside, from the bottom up. The rim and cabinet are painted over it.
+			trace(loop(BASIN[3][0], BASIN[3][1]));
+			context.fillStyle = `rgb(${shell.map((c) => Math.round(c * 0.62)).join(" ")})`;
+			context.fill();
+			for (let k = BASIN.length - 1; k > 0; k--) band(BASIN[k - 1], BASIN[k], () => shell, k === 2 ? 1 : 0.86);
+
+			// Jets sit in the wall above the seats.
+			for (let i = 3; i < AROUND; i += 6) {
+				const a = ring(i, 0.788, 0.53);
+				const inward = [-a[0], -a[2]];
+				if (inward[0] * sin + inward[1] * cos < 0.12) continue;
+				const [x, y] = project(a);
+				context.beginPath();
+				context.ellipse(x, y, scale * 0.022, scale * 0.02, 0, 0, Math.PI * 2);
+				context.fillStyle = "rgb(20 26 48 / 0.75)";
+				context.fill();
+			}
+
+			// Water, lit from below.
+			const surface = loop(0.803, WATER, 0.004);
+			const [wx, wy] = project([0, WATER - 0.36, 0]);
+			const glow = context.createRadialGradient(wx, wy, 0, wx, wy, scale * 1.05);
+			glow.addColorStop(0, "rgb(120 232 255 / 0.86)");
+			glow.addColorStop(0.55, "rgb(40 150 240 / 0.62)");
+			glow.addColorStop(1, "rgb(24 84 214 / 0.55)");
+			context.save();
+			trace(surface);
+			context.clip();
+			context.fillStyle = glow;
+			context.fillRect(0, 0, width, height);
+			context.lineWidth = Math.max(1, scale * 0.007);
+			for (let r = 0; r < 5; r++) {
+				const grow = ((r / 5 + time * 0.07) % 1) * 0.8 + 0.06;
+				context.strokeStyle = `rgb(255 255 255 / ${(0.5 * (1 - grow)).toFixed(3)})`;
+				trace(loop(grow, WATER, 0.012));
+				context.stroke();
+			}
+			context.restore();
+			context.lineWidth = Math.max(0.6, width / 1400);
+
+			// Cabinet: five boards, with a lighter post at each corner.
+			const post = (i: number) => {
+				const corner = ((i + 0.5) / AROUND) * 4 - 0.5;
+				return Math.abs(corner - Math.round(corner)) < 0.075;
+			};
+			for (let k = 0; k < CABINET.length - 1; k++) {
+				const [size, y] = CABINET[k];
+				const top = CABINET[k + 1][1];
+				band([size, y], [size, y + 0.012], (i) => (post(i) ? shell : [8, 10, 20]));
+				band([size, y + 0.012], [size, top], (i) => (post(i) ? shell : cabinet));
+			}
+			band([0.965, 0.65], RIM[0], () => shell, 0.5);
+			for (let k = 0; k < RIM.length - 1; k++) band(RIM[k], RIM[k + 1], () => shell, 1.04);
+
+			// Head rests, two on each long side.
+			for (const at of [0.25, 0.75]) for (const side of [-0.055, 0.055]) {
+				const start = Math.round((at + side) * AROUND) - 2;
+				for (let i = start; i < start + 4; i++) face([ring(i, 0.955, 0.785), ring(i, 0.835, 0.79), ring(i + 1, 0.835, 0.79), ring(i + 1, 0.955, 0.785)], [44, 50, 72], { any: true });
+			}
+
+			const degrees = Math.round((((yaw * 180) / Math.PI) % 360) + 360) % 360;
+			if (canvas.getAttribute("aria-valuenow") !== String(degrees)) {
+				canvas.setAttribute("aria-valuenow", String(degrees));
+				canvas.setAttribute("aria-valuetext", `${degrees} degrees`);
+			}
+		};
+
+		const blend = (from: Color, to: Color) => from.map((c, i) => c + (to[i] - c) * 0.14) as Color;
+		const tick = (now: number) => {
+			const delta = Math.min(0.05, (now - before) / 1000);
+			before = now;
+			time += delta;
+			if (!held) {
+				yaw += (speed + (touched ? 0 : 0.32)) * delta;
+				speed *= 0.94;
+			}
+			shell = blend(shell, shellTo);
+			cabinet = blend(cabinet, cabinetTo);
+			draw();
+			frame = requestAnimationFrame(tick);
+		};
+
+		const resize = new ResizeObserver(() => {
+			const ratio = Math.min(2, window.devicePixelRatio || 1);
+			canvas.width = Math.round(canvas.clientWidth * ratio);
+			canvas.height = Math.round(canvas.clientHeight * ratio);
+			draw();
+		});
+		resize.observe(canvas);
+
+		const touch = () => {
+			touched = true;
+			hint.classList.add("is-done");
+		};
+		let x = 0;
+		let moved = 0;
+		canvas.addEventListener("pointerdown", (event) => {
+			touch();
+			held = true;
+			x = event.clientX;
+			moved = event.timeStamp;
+			speed = 0;
+			canvas.setPointerCapture(event.pointerId);
+		});
+		canvas.addEventListener("pointermove", (event) => {
+			if (!held) return;
+			const turn = ((x - event.clientX) / canvas.clientWidth) * 5;
+			const seconds = Math.max(0.008, (event.timeStamp - moved) / 1000);
+			yaw += turn;
+			speed = Math.max(-7, Math.min(7, turn / seconds));
+			x = event.clientX;
+			moved = event.timeStamp;
+			if (!running) draw();
+		});
+		const release = (event: PointerEvent) => {
+			if (event.timeStamp - moved > 90) speed = 0;
+			held = false;
+		};
+		canvas.addEventListener("pointerup", release);
+		canvas.addEventListener("pointercancel", release);
+		canvas.addEventListener("keydown", (event) => {
+			const turn = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+			if (!turn) return;
+			event.preventDefault();
+			touch();
+			speed = 0;
+			yaw += turn * (Math.PI / 18);
+			draw();
+		});
+
+		finishes.forEach((finish) => finish.addEventListener("click", () => {
+			finishes.forEach((other) => other.setAttribute("aria-pressed", String(other === finish)));
+			shellTo = hex(finish.dataset.shell!);
+			cabinetTo = hex(finish.dataset.cabinet!);
+			if (!running) {
+				shell = shellTo;
+				cabinet = cabinetTo;
+				draw();
+			}
+		}));
+
+		const stop = whileVisible(root, () => {
+			if (!motionOn()) return () => {};
+			running = true;
+			before = performance.now();
+			frame = requestAnimationFrame(tick);
+			return () => {
+				running = false;
+				cancelAnimationFrame(frame);
+			};
+		});
+		return () => {
+			stop();
+			resize.disconnect();
+		};
+	});
+</script>

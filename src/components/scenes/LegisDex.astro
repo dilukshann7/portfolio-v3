@@ -1,0 +1,238 @@
+---
+const clauses = [
+	{ number: "12.1", title: "Variations", text: "The Engineer may instruct a change to the works at any time before they are complete." },
+	{ number: "13.2", title: "Notice of claims", text: "The Contractor shall give notice within 28 days of becoming aware of the event." },
+	{ number: "14.3", title: "Retention", text: "Five percent of each payment is held back until the works are taken over." },
+	{ number: "15.1", title: "Termination", text: "The Employer may end the contract if a notice to correct is ignored." },
+];
+
+const questions = [
+	{ ask: "How long do we have to claim?", answer: "28 days from when you knew about the event.", clause: 1 },
+	{ ask: "Who can order a change?", answer: "The Engineer, up until the works are complete.", clause: 0 },
+	{ ask: "When do we get retention back?", answer: "When the works are taken over.", clause: 2 },
+];
+---
+
+<div class="legis" data-legis style="--n:1">
+	<div class="sheet">
+		<div class="roll">
+		<p class="cover">Contract conditions</p>
+		<ol>
+			{clauses.map(({ number, title, text }, index) => (
+				<li class:list={{ "is-cited": index === 1 }} data-clause>
+					<span>{number}</span>
+					<p><b>{title}</b>{text}</p>
+				</li>
+			))}
+		</ol>
+		</div>
+	</div>
+	<div class="wire"></div>
+	<div class="asks">
+		{questions.map(({ ask, answer, clause }, index) => (
+			<button type="button" data-ask data-answer={answer} data-clause-index={clause} aria-pressed={index === 0 ? "true" : "false"}>{ask}</button>
+		))}
+	</div>
+	<p class="answer" data-answer-box><span data-answer-text>{questions[0].answer}</span> <b data-answer-ref>Clause {clauses[1].number}</b></p>
+</div>
+
+<style>
+	.legis {
+		--band: 30;
+		position: absolute;
+		inset: 0;
+	}
+
+	/* The page slides so that the cited clause always stops level with the answer. */
+	.sheet {
+		position: absolute;
+		top: 5em;
+		left: 5em;
+		width: 46em;
+		height: 62em;
+		overflow: hidden;
+		color: #10163a;
+		background: #fff;
+	}
+
+	/* The title is 25em tall and each clause 16em. */
+	.roll {
+		transform: translateY(calc((var(--band) - 30 - var(--n) * 16) * 1em));
+		transition: transform 1s var(--out);
+	}
+
+	.cover {
+		display: flex;
+		align-items: end;
+		height: 6.25em;
+		padding: 0 0.75em 0.45em;
+		font-size: 4em;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+
+	li {
+		display: flex;
+		height: 16em;
+		padding: 2.6em 3em 0;
+		transition: color 0.4s ease, background 0.4s ease;
+	}
+
+	li > span {
+		flex: none;
+		width: 4em;
+		padding-top: 0.25em;
+		font-family: var(--mono);
+		font-size: 1.7em;
+	}
+
+	li p {
+		font-size: 2.15em;
+	}
+
+	b {
+		display: block;
+		font-weight: 600;
+	}
+
+	li.is-cited {
+		color: #fff;
+		background: #10163a;
+	}
+
+	.wire {
+		position: absolute;
+		top: 37.75em;
+		left: 51em;
+		width: 6em;
+		height: 0.5em;
+		background: #10163a;
+	}
+
+	.asks {
+		position: absolute;
+		top: 5em;
+		left: 57em;
+		display: grid;
+		gap: 1em;
+		width: 38em;
+	}
+
+	.asks button {
+		padding: 0.55em 0.75em 0.6em;
+		font-size: 2.25em;
+		text-align: left;
+		box-shadow: inset 0 0 0 0.09em rgb(255 255 255 / 0.55);
+		transition: color 0.25s ease, background 0.25s ease;
+	}
+
+	.asks button:hover {
+		background: rgb(255 255 255 / 0.16);
+	}
+
+	.asks button[aria-pressed="true"] {
+		color: #10163a;
+		background: #fff;
+		box-shadow: none;
+	}
+
+	.answer {
+		position: absolute;
+		top: 9.4em;
+		left: 17.8em;
+		width: 11.9em;
+		min-height: 5em;
+		padding: 0.55em 0.65em 0.7em;
+		font-size: 3.2em;
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		color: #fff;
+		background: #10163a;
+	}
+
+	.answer b {
+		margin-top: 0.8em;
+		font-size: 0.56em;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+
+	@container (max-width: 480px) {
+		.legis {
+			--band: 8;
+		}
+
+		.sheet {
+			top: 0;
+			left: 4em;
+			width: 50.8em;
+			height: 24em;
+		}
+
+		.roll {
+			transform: translateY(calc((var(--band) - 25 - var(--n) * 16) * 1em));
+		}
+
+		.wire {
+			top: 22em;
+			left: 10em;
+			width: 0.5em;
+			height: 6em;
+		}
+
+		.answer {
+			top: 8.75em;
+			left: 1.25em;
+			width: 15.9em;
+			min-height: 0;
+			padding: 0.4em 0.6em 0.5em;
+		}
+
+		.answer b {
+			margin-top: 0.2em;
+		}
+
+		.asks {
+			top: 40.5em;
+			left: 4em;
+			gap: 0.6em;
+			width: 50.8em;
+		}
+
+		.asks button {
+			padding: 0.32em 0.7em 0.38em;
+			font-size: 2.5em;
+		}
+	}
+</style>
+
+<script>
+	import { autoplay, mount } from "../../scripts/motion";
+
+	mount("[data-legis]", (root) => {
+		const asks = [...root.querySelectorAll<HTMLButtonElement>("[data-ask]")];
+		const clauses = [...root.querySelectorAll<HTMLElement>("[data-clause]")];
+		const text = root.querySelector<HTMLElement>("[data-answer-text]")!;
+		const ref = root.querySelector<HTMLElement>("[data-answer-ref]")!;
+		let at = 0;
+
+		const pick = (index: number) => {
+			at = index;
+			const n = Number(asks[index].dataset.clauseIndex);
+			root.style.setProperty("--n", String(n));
+			asks.forEach((ask, i) => ask.setAttribute("aria-pressed", String(i === index)));
+			clauses.forEach((clause, i) => clause.classList.toggle("is-cited", i === n));
+			text.textContent = asks[index].dataset.answer!;
+			ref.textContent = `Clause ${clauses[n].querySelector("span")!.textContent}`;
+		};
+
+		asks.forEach((ask, index) => ask.addEventListener("click", () => {
+			// Announce answers only once someone asks; not while it plays by itself.
+			root.querySelector("[data-answer-box]")!.setAttribute("aria-live", "polite");
+			pick(index);
+		}));
+		return autoplay(root, 3200, () => pick((at + 1) % asks.length));
+	});
+</script>

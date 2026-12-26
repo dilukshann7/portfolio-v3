@@ -1,0 +1,171 @@
+---
+/* One bag, drawn twice: once as the owner remembers it, once as it was found. */
+---
+
+<div class="equista" data-equista>
+	<svg class="defs" aria-hidden="true">
+		<symbol id="equista-bag" viewBox="0 0 100 120">
+			<path d="M36 22c0-20 28-20 28 0" fill="none" stroke="currentColor" stroke-width="5" />
+			<path d="M16 52c0-22 14-34 34-34s34 12 34 34v56H16z" fill="currentColor" />
+			<path d="M16 66H8v34h8M84 66h8v34h-8" fill="none" stroke="currentColor" stroke-width="5" />
+			<path d="M27 68h46v32H27z" fill="var(--pocket)" />
+			<path d="M27 76h46" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3" />
+			<path class="star" d="m50 79 2.6 5.6 6.1.7-4.5 4.2 1.2 6L50 92.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" fill="#ff3d6e" />
+		</symbol>
+	</svg>
+	<div class="card mine">
+		<p>Lost</p>
+		<svg aria-hidden="true"><use href="#equista-bag" /></svg>
+	</div>
+	<div class="card found">
+		<p data-equista-state>Found, hidden</p>
+		<svg aria-hidden="true"><use href="#equista-bag" /></svg>
+	</div>
+	<div class="ask">
+		<p>What’s sewn on the front pocket?</p>
+		<button type="button" data-equista-answer aria-pressed="false">A red star</button>
+	</div>
+</div>
+
+<style>
+	.equista {
+		position: absolute;
+		inset: 0;
+	}
+
+	.defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.card {
+		position: absolute;
+		top: 5em;
+		width: 43.5em;
+		height: 37em;
+		overflow: hidden;
+	}
+
+	.card p {
+		position: absolute;
+		z-index: 1;
+		top: 0.7em;
+		left: 0.9em;
+		font-size: 2.3em;
+		font-weight: 500;
+	}
+
+	.card svg {
+		position: absolute;
+		top: 5em;
+		left: 7em;
+		width: 30em;
+		height: 30em;
+	}
+
+	.mine {
+		--pocket: #ffd9ec;
+		left: 5em;
+		color: #1b1233;
+		background: #fff;
+	}
+
+	.found {
+		--pocket: #4a3b80;
+		right: 5em;
+		color: #b7a6ff;
+		background: #1b1233;
+	}
+
+	.found svg {
+		filter: blur(2.6em);
+		transform: scale(1.12);
+		transition: filter 0.9s var(--out), transform 0.9s var(--out);
+	}
+
+	.ask {
+		position: absolute;
+		inset: 45.5em 5em 5em;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 2.4em;
+		background: #fff;
+	}
+
+	.ask p {
+		font-size: 3em;
+		font-weight: 500;
+		letter-spacing: -0.025em;
+	}
+
+	.ask button {
+		padding: 0.5em 0.8em 0.6em;
+		font-size: 2.6em;
+		font-weight: 500;
+		color: #fff;
+		background: #1b1233;
+		transition: background 0.3s ease, transform 0.4s var(--out);
+	}
+
+	.ask button:hover {
+		transform: translateY(-0.12em);
+	}
+
+	.is-proved .found svg {
+		filter: none;
+		transform: none;
+	}
+
+	.is-proved .ask button {
+		background: #d61f55;
+	}
+
+	@container (max-width: 480px) {
+		.card {
+			top: 3.5em;
+			width: 25em;
+			height: 32em;
+		}
+
+		.card svg {
+			top: 6em;
+			left: 1.5em;
+			width: 22em;
+			height: 24em;
+		}
+
+		.mine {
+			left: 3.5em;
+		}
+
+		.found {
+			right: 3.5em;
+		}
+
+		.ask {
+			inset: 37.5em 3.5em 3.5em;
+			flex-direction: column;
+			align-items: start;
+			justify-content: center;
+			gap: 1.4em;
+		}
+	}
+</style>
+
+<script>
+	import { autoplay, mount } from "../../scripts/motion";
+
+	mount("[data-equista]", (root) => {
+		const button = root.querySelector<HTMLButtonElement>("[data-equista-answer]")!;
+		const state = root.querySelector<HTMLElement>("[data-equista-state]")!;
+		const toggle = () => {
+			const proved = root.classList.toggle("is-proved");
+			button.setAttribute("aria-pressed", String(proved));
+			state.textContent = proved ? "Found, and it’s yours" : "Found, hidden";
+		};
+		button.addEventListener("click", toggle);
+		return autoplay(root, 2600, toggle);
+	});
+</script>

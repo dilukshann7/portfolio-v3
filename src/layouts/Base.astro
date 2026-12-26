@@ -1,0 +1,53 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import CitePreview from "../components/CitePreview.astro";
+import SeoHead from "../components/SeoHead.astro";
+import SiteFoot from "../components/SiteFoot.astro";
+import SiteHead from "../components/SiteHead.astro";
+import "../styles/global.css";
+
+type Props = ComponentProps<typeof SeoHead> & {
+	/** Header text colour while it sits on a coloured page top. */
+	headInk?: string;
+};
+
+const { headInk, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<SeoHead {...seo} />
+		<Font cssVariable="--font-special-gothic" preload />
+		<Font cssVariable="--font-spline-mono" />
+		<ClientRouter />
+		<script is:inline>
+			// Before first paint: animate only if the visitor is fine with it and the
+			// screen is tall enough for a pinned scene. Everything also works without.
+			(() => {
+				if (window.__motionBoot) return;
+				window.__motionBoot = true;
+				const apply = () => {
+					const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || innerHeight < 480;
+					document.documentElement.dataset.motion = calm ? "off" : "on";
+				};
+				apply();
+				document.addEventListener("astro:after-swap", apply);
+			})();
+		</script>
+	</head>
+	<body style={headInk && `--head-ink:${headInk}`}>
+		<a class="skip" href="#main">Skip to content</a>
+		<SiteHead />
+		<main id="main">
+			<slot />
+		</main>
+		<SiteFoot />
+		<CitePreview />
+		<script>
+			import "../scripts/motion";
+		</script>
+	</body>
+</html>
