@@ -1,0 +1,224 @@
+---
+// Made-up traffic: 24 hourly bars per site, shaped by a day and some noise.
+const sites = [
+	{ name: "shop.example", total: "1.28M", cached: "86%", blocked: "3,140", seed: 3, peak: 19, base: 0.3 },
+	{ name: "api.example", total: "4.06M", cached: "12%", blocked: "18,902", seed: 7, peak: 11, base: 0.55 },
+	{ name: "docs.example", total: "212K", cached: "97%", blocked: "86", seed: 12, peak: 14, base: 0.12 },
+	{ name: "blog.example", total: "58K", cached: "93%", blocked: "11", seed: 5, peak: 8, base: 0.08 },
+].map((site) => ({
+	...site,
+	bars: Array.from({ length: 24 }, (_, hour) => {
+		const away = Math.min(Math.abs(hour - site.peak), 24 - Math.abs(hour - site.peak));
+		const noise = Math.abs(Math.sin(hour * 12.9898 + site.seed * 78.233) * 43758.5453) % 1;
+		return Math.min(1, site.base + (1 - site.base) * Math.exp(-((away / 5) ** 2)) * (0.72 + noise * 0.28) + noise * 0.08).toFixed(3);
+	}),
+}));
+---
+
+<div class="flare" data-flare>
+	<p class="bar"><b>Slopflare</b><span aria-hidden="true"><i></i><i></i><i class="x"></i></span></p>
+	<div class="sites">
+		{sites.map((site, index) => (
+			<button type="button" data-site data-total={site.total} data-cached={site.cached} data-blocked={site.blocked} data-bars={site.bars.join(",")} aria-pressed={index === 0 ? "true" : "false"}>{site.name}</button>
+		))}
+	</div>
+	<div class="main">
+		<p class="label">Requests today</p>
+		<p class="total" data-total>{sites[0].total}</p>
+		<div class="chart" aria-hidden="true">
+			{sites[0].bars.map((bar, hour) => <i data-bar style={`--h:${bar};--i:${hour}`}></i>)}
+		</div>
+		<dl>
+			<div><dt>Served from cache</dt><dd data-cached>{sites[0].cached}</dd></div>
+			<div><dt>Threats blocked</dt><dd data-blocked>{sites[0].blocked}</dd></div>
+		</dl>
+	</div>
+</div>
+
+<style>
+	.flare {
+		position: absolute;
+		top: 5em;
+		left: 5em;
+		width: 90em;
+		height: 62em;
+		display: grid;
+		grid-template: 6em 1fr / 25em 1fr;
+		color: var(--snow);
+		background: var(--night);
+		border-radius: 2em;
+		overflow: hidden;
+		box-shadow: var(--rim);
+	}
+
+	.bar {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 2.4em;
+		border-bottom: 0.2em solid #262629;
+	}
+
+	.bar b {
+		font-size: 2em;
+		font-weight: 600;
+	}
+
+	.bar span {
+		display: flex;
+		align-items: center;
+		gap: 2.6em;
+	}
+
+	.bar i {
+		width: 1.5em;
+		height: 1.5em;
+		border: 0.2em solid currentColor;
+	}
+
+	.bar i:first-child {
+		height: 0;
+		border-width: 0.2em 0 0;
+	}
+
+	.bar .x {
+		border: 0;
+		background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%);
+	}
+
+	.sites {
+		display: grid;
+		align-content: start;
+		gap: 0.4em;
+		padding: 2em 0 0 2em;
+	}
+
+	.sites button {
+		padding: 0.55em 0.7em 0.6em;
+		font-size: 2em;
+		text-align: left;
+		border-radius: 0.5em;
+		color: #a3a3aa;
+		transition: color 0.2s ease, background 0.2s ease;
+	}
+
+	.sites button:hover {
+		color: #fff;
+	}
+
+	.sites button[aria-pressed="true"] {
+		color: var(--night);
+		background: #dcdce1;
+	}
+
+	.main {
+		padding: 2.6em 3.4em;
+	}
+
+	.label,
+	dt {
+		font-size: 1.8em;
+		color: #a3a3aa;
+	}
+
+	.total {
+		font-size: 9em;
+		font-weight: 500;
+		line-height: 0.95;
+		letter-spacing: -0.05em;
+	}
+
+	.chart {
+		display: flex;
+		align-items: end;
+		gap: 0.6em;
+		height: 20em;
+		margin-top: 2em;
+	}
+
+	.chart i {
+		flex: 1;
+		height: 100%;
+		background: #97979e;
+		border-radius: 0.3em 0.3em 0 0;
+		transform: scaleY(var(--h));
+		transform-origin: bottom;
+		transition: transform 0.7s var(--out) calc(var(--i) * 12ms);
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		margin-top: 2em;
+	}
+
+	dd {
+		font-size: 3.4em;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+	}
+
+	@container (max-width: 480px) {
+		.flare {
+			top: 3.5em;
+			left: 3.5em;
+			width: 51.8em;
+			height: 58em;
+			grid-template: 5em auto 1fr / 1fr;
+		}
+
+		.sites {
+			grid-template-columns: repeat(3, 1fr);
+			gap: 0;
+			padding: 0;
+		}
+
+		.sites button {
+			min-height: 40px;
+			padding: 0.65em 0 0.7em;
+			text-align: center;
+			border-radius: 0;
+		}
+
+		.sites button:nth-child(4) {
+			display: none;
+		}
+
+		.main {
+			padding: 2em 2.4em;
+		}
+
+		.label,
+		dt {
+			font-size: 2em;
+		}
+
+		.chart {
+			height: 15em;
+			gap: 0.4em;
+		}
+	}
+</style>
+
+<script>
+	import { autoplay, mount } from "../../scripts/motion";
+
+	mount("[data-flare]", (root) => {
+		const sites = [...root.querySelectorAll<HTMLButtonElement>("[data-site]")];
+		const bars = [...root.querySelectorAll<HTMLElement>("[data-bar]")];
+		const slots = (["total", "cached", "blocked"] as const).map((key) => ({ key, slot: root.querySelector<HTMLElement>(`.main [data-${key}]`)! }));
+		let at = 0;
+
+		const pick = (index: number) => {
+			at = index;
+			const { bars: heights, ...values } = sites[index].dataset;
+			sites.forEach((site, i) => site.setAttribute("aria-pressed", String(i === index)));
+			slots.forEach(({ key, slot }) => (slot.textContent = values[key]!));
+			heights!.split(",").forEach((height, i) => bars[i].style.setProperty("--h", height));
+		};
+
+		sites.forEach((site, index) => site.addEventListener("click", () => pick(index)));
+		return autoplay(root, 2800, () => pick((at + 1) % 3));
+	});
+</script>

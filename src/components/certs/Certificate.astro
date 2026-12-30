@@ -1,0 +1,357 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import type { Certification } from "../../data/certifications";
+import Take from "../Take.astro";
+
+interface Props {
+	certification: Certification;
+	/** The issuer's mark in one tone, for the grains. */
+	mark: string;
+	/** Written next to the mark, where few would know it by itself. */
+	name?: string;
+	/** A plain mark needs less room than a fine one. */
+	small?: boolean;
+	paper?: ImageMetadata;
+}
+
+const { certification, mark, name, small, paper } = Astro.props;
+const { slug, title, issuer, issued, expires, skills, credentialId, verificationUrl, linkedinUrl } = certification;
+---
+
+<li class:list={["cert", { small }]} data-certificate>
+	<Take id={slug} image={name ? undefined : mark}>
+		{name && (
+			<div class="pair" slot="picture" aria-hidden="true">
+				<div data-field-image={mark}><img class="still" src={mark} alt="" loading="lazy" /></div>
+				<span data-field-text>{name}</span>
+			</div>
+		)}
+		<p class="mono">{issuer} · {issued}{expires && <> · valid until {expires}</>}</p>
+		<h2>{title}</h2>
+		<p class="skills">{skills.join(", ")}</p>
+		<p class="links">
+			<a class="link" href={verificationUrl} target="_blank" rel="noreferrer">Verify with {issuer.replace(/^The /, "")}</a>
+			<a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn record</a>
+		</p>
+		<p class="id mono">Credential ID <span>{credentialId}</span></p>
+		{paper && (
+			<details>
+				<summary class="key"><span class="show">See the certificate</span><span class="hide">Put it away</span></summary>
+				<div class="paper">
+					<div data-paper>
+						<Image src={paper} alt={`${title} certificate`} widths={[480, 960]} sizes="(max-width: 800px) 90vw, 640px" />
+					</div>
+				</div>
+			</details>
+		)}
+	</Take>
+</li>
+
+<style>
+	.mono {
+		color: var(--soft);
+	}
+
+	h2 {
+		margin-top: 10px;
+		font-size: clamp(28px, 2.7vw, 42px);
+		line-height: 1.1;
+	}
+
+	.skills {
+		max-width: 40em;
+		margin: 12px auto 0;
+		color: var(--soft);
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 4px 26px;
+		margin-top: 8px;
+	}
+
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		transition: color 0.25s ease;
+	}
+
+	.links a:not(.link) {
+		color: var(--soft);
+	}
+
+	.links a:hover {
+		color: var(--ink);
+	}
+
+	.id {
+		margin-top: 2px;
+	}
+
+	.id span {
+		overflow-wrap: anywhere;
+	}
+
+	details {
+		margin-top: 16px;
+	}
+
+	summary {
+		min-height: 36px;
+		padding: 0 14px;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	details:not([open]) .hide,
+	details[open] .show {
+		display: none;
+	}
+
+	/* The certificate comes out where the picture was, so nothing on the page moves. */
+	.paper {
+		position: absolute;
+		bottom: calc(100% + 24px);
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: min(90vw, 660px, 64svh);
+		transform: translateX(-50%);
+	}
+
+	[data-paper] {
+		width: min(100%, 640px, 96svh);
+	}
+
+	[data-paper] :global(img) {
+		width: 100%;
+		height: auto;
+		border-radius: 4px;
+		filter: grayscale(1) brightness(0.76);
+		transition: filter 0.6s ease;
+	}
+
+	[data-paper] :global(img:hover) {
+		filter: grayscale(1) brightness(0.9);
+	}
+
+	/* It develops out of the grains, once they have let go of the mark and gather again. */
+	:global([data-motion="on"][data-field="on"]) details[open] [data-paper] :global(img) {
+		animation: develop 1.5s ease-in-out 1.4s backwards;
+	}
+
+	/* And it fades back into them. */
+	:global([data-motion="on"]) details::details-content {
+		opacity: 0;
+		transition: opacity 0.9s ease-in-out, content-visibility 0.9s allow-discrete;
+	}
+
+	:global([data-motion="on"]) details[open]::details-content {
+		opacity: 1;
+		transition-duration: 0s;
+	}
+
+	@keyframes develop {
+		from {
+			opacity: 0;
+		}
+	}
+
+	/* Without particles the mark is printed in still ones. */
+	.cert :global(.still) {
+		mask: radial-gradient(circle, #000 34%, transparent 46%) 0 0 / 4px 4px;
+		transition: opacity 0.6s ease;
+	}
+
+	.cert:has(details[open]) :global(:is(.still, .pair span)) {
+		opacity: 0;
+	}
+
+	/* With motion turned off its grains can't fly away, so they wait outside the frame. */
+	:global([data-motion="off"][data-field="on"]) .cert:has(details[open]) :global(.view .picture) {
+		translate: -200vw 0;
+	}
+
+	/* A take cuts off what leaves its words, except this. */
+	:global([data-field="on"]) .cert[data-showing] :global(.take:not([data-loose]) .words) {
+		clip-path: none;
+	}
+
+	.pair {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: min(4vw, 58px);
+		font-family: var(--display);
+		font-size: min(14vw, 188px);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1;
+	}
+
+	.pair div {
+		position: relative;
+		width: 1.42em;
+		height: 0.95em;
+	}
+
+	.pair img {
+		width: 100%;
+		height: 100%;
+	}
+
+	:global([data-field="on"]) .pair img {
+		visibility: hidden;
+	}
+
+	.small :global(.view .picture) {
+		align-self: center;
+		height: 72%;
+	}
+
+	/* On a phone the picture and the words still share one screen. */
+	@media (max-width: 800px) and (min-height: 521px), (max-width: 560px) {
+		li.cert :global(.take .view) {
+			gap: 20px;
+			padding: 62px var(--edge) 88px;
+		}
+
+		li.cert :global(.view .picture) {
+			min-height: 150px;
+		}
+
+		/* There is no room above the words, so they step back while the certificate is out. */
+		details {
+			position: relative;
+		}
+
+		.cert .paper {
+			top: auto;
+			right: auto;
+			bottom: calc(100% + 8svh);
+			left: 0;
+			width: 100%;
+			transform: none;
+		}
+
+		.cert :global(.words > :not(details)) {
+			transition: opacity 0.6s ease, visibility 0.6s;
+		}
+
+		:global([data-motion]) .cert:has(details[open]) :global(.words > :not(details)) {
+			visibility: hidden;
+			opacity: 0;
+		}
+
+		[data-paper] {
+			width: min(100%, 50svh);
+		}
+
+		h2 {
+			margin-top: 8px;
+			font-size: clamp(25px, 7vw, 34px);
+		}
+
+		.skills {
+			margin-top: 10px;
+			font-size: 16px;
+			line-height: 1.45;
+		}
+
+		.links {
+			gap: 0 24px;
+			margin-top: 8px;
+		}
+
+		.id {
+			margin-top: 2px;
+		}
+
+		details {
+			margin-top: 12px;
+		}
+
+		summary,
+		.links a {
+			min-height: 44px;
+		}
+	}
+
+	@media (scripting: none) {
+		.cert :global(.view .picture) {
+			display: none;
+		}
+
+		.cert.cert .paper {
+			position: static;
+			width: min(100%, 640px);
+			margin: 20px auto 0;
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	import { field } from "../../scripts/field";
+	import { mount, motionOn } from "../../scripts/motion";
+
+	/** Opening a certificate: the mark lets go and the same grains become the paper. */
+	mount("[data-certificate]", (cert) => {
+		const details = cert.querySelector("details");
+		const paper = cert.querySelector<HTMLElement>("[data-paper]");
+		const image = paper?.querySelector("img");
+		const take = cert.querySelector<HTMLElement>("[data-take]")!;
+		if (!details || !paper || !image) return;
+
+		// Fetched as its take comes near, so it is there by the time it's asked for.
+		const close = new IntersectionObserver(([entry]) => {
+			if (entry.isIntersecting) image.loading = "eager";
+			else details.open = false;
+		});
+		close.observe(take);
+
+		let putAway = 0;
+		const turn = async () => {
+			clearTimeout(putAway);
+			if (details.open) cert.setAttribute("data-showing", "");
+			else putAway = window.setTimeout(() => cert.removeAttribute("data-showing"), 900);
+
+			// Without motion the field only draws again when the page scrolls.
+			if (!motionOn()) return void window.dispatchEvent(new Event("scroll"));
+
+			// Closed because the page has moved on: the grains are busy elsewhere.
+			const cloud = await field;
+			if (!cloud || Number(take.style.getPropertyValue("--near")) < 0.5) return;
+			if (!details.open) return cloud.follow(take.querySelector<HTMLElement>("[data-field-main]"));
+			await image.decode().catch(() => {});
+			if (!details.open) return;
+			paper.dataset.fieldImage = image.currentSrc;
+			void cloud.follow(paper);
+		};
+		details.addEventListener("toggle", turn);
+
+		// Escape puts the paper away before it means "go home".
+		const key = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || !details.open) return;
+			event.preventDefault();
+			details.open = false;
+			details.querySelector("summary")?.focus();
+		};
+		cert.addEventListener("keydown", key);
+
+		return () => {
+			close.disconnect();
+			clearTimeout(putAway);
+			details.removeEventListener("toggle", turn);
+			cert.removeEventListener("keydown", key);
+		};
+	});
+</script>

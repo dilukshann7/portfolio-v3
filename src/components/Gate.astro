@@ -1,0 +1,157 @@
+---
+---
+
+{/* Without script, WebGL or motion this never shows; see the boot script in Base.astro. */}
+<div class="gate" data-gate-panel role="dialog" aria-modal="true" aria-label="Dilukshan Niranjan" tabindex="-1">
+	<p class="line" data-gate-line aria-live="polite">Welcome</p>
+	<div class="ask">
+		<p class="mono title">colombo, sri lanka</p>
+		<div class="choice title">
+			<button type="button" data-gate-loud>Enter with sound</button>
+			<i></i>
+			<button type="button" data-gate-quiet>Enter quietly</button>
+		</div>
+	</div>
+	<button class="over title" type="button" data-gate-skip>skip</button>
+</div>
+
+<script>
+	import "../scripts/gate";
+</script>
+
+<style is:global>
+	/* Hidden rather than covered, so nothing back there can take focus. */
+	[data-gate="open"] body > :is(main, [data-hud], [data-foot], .skip) {
+		visibility: hidden;
+		opacity: 0;
+	}
+
+	[data-gate="open"] {
+		overflow: hidden;
+	}
+
+	/* The name is still gathering. */
+	[data-opening] body > :is(main, [data-hud], [data-foot]) {
+		opacity: 0;
+	}
+
+	main,
+	[data-foot] {
+		transition: opacity 1.8s ease-in-out;
+	}
+</style>
+
+<style>
+	.gate {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		display: none;
+		touch-action: none;
+		outline: none;
+	}
+
+	:global([data-gate="open"]) .gate {
+		display: block;
+	}
+
+	/* What the particles are saying, for screen readers; seen only if they are gone. */
+	.line {
+		position: absolute;
+		top: 44%;
+		left: 0;
+		right: 0;
+		padding: 0 var(--edge);
+		font: 600 clamp(2.4rem, 7vw, 6rem) / 1.05 var(--display);
+		letter-spacing: -0.035em;
+		text-align: center;
+		translate: 0 -50%;
+	}
+
+	:global([data-field="on"]) .line {
+		opacity: 0;
+	}
+
+	.ask {
+		position: absolute;
+		top: 59%;
+		left: 50%;
+		display: grid;
+		justify-items: center;
+		gap: 20px;
+		width: max-content;
+		translate: -50% 0;
+	}
+
+	/* Everything here comes and goes like a title: slowly. */
+	.title {
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.9s ease-in-out, visibility 0s 0.9s;
+	}
+
+	.gate[data-step="ask"] .title,
+	.gate[data-step] .over {
+		opacity: 1;
+		visibility: visible;
+		transition-duration: 0.75s, 0.75s, 0s;
+		transition-delay: var(--wait, 0.15s), var(--wait, 0.15s), 0s;
+	}
+
+	.mono {
+		--wait: 0.4s;
+		color: var(--soft);
+	}
+
+	.over {
+		--wait: 0.65s;
+	}
+
+	.gate[data-step="intro"] .ask {
+		pointer-events: none;
+	}
+
+	.choice {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.choice i {
+		width: 1px;
+		height: 16px;
+		background: var(--line);
+	}
+
+	button {
+		min-height: 44px;
+		padding: 0 14px;
+		font: 500 16px / 1 var(--sans);
+		letter-spacing: -0.01em;
+		color: var(--soft);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		transition: color 0.3s ease;
+	}
+
+	button:hover,
+	[data-gate-loud] {
+		color: var(--ink);
+	}
+
+	[data-gate-loud] {
+		font-weight: 600;
+	}
+
+	.choice:hover [data-gate-loud]:not(:hover) {
+		color: var(--soft);
+	}
+
+	.over {
+		position: absolute;
+		right: calc(var(--edge) - 14px);
+		bottom: calc(var(--edge) - 14px);
+		font: 400 12px / 1 var(--mono);
+	}
+</style>

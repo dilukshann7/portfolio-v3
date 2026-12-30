@@ -1,0 +1,354 @@
+---
+import { email, socials } from "../../data/profile";
+import { projects } from "../../data/projects";
+import Base from "../../layouts/Base.astro";
+
+const seoDescription = "Contact Dilukshan Niranjan, a full-stack developer and AI engineer in Colombo, Sri Lanka, available for freelance and contract work.";
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "ContactPage",
+			"@id": "https://dilukshan.dev/contact/#webpage",
+			url: "https://dilukshan.dev/contact/",
+			name: "Contact | Dilukshan Niranjan",
+			description: seoDescription,
+			inLanguage: "en",
+			isPartOf: { "@id": "https://dilukshan.dev/#website" },
+			breadcrumb: { "@id": "https://dilukshan.dev/contact/#breadcrumb" },
+			about: { "@id": "https://dilukshan.dev/#person" },
+			mainEntity: {
+				"@type": "Person",
+				"@id": "https://dilukshan.dev/#person",
+				name: "Dilukshan Niranjan",
+				url: "https://dilukshan.dev/",
+				email: `mailto:${email}`,
+				address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" },
+				sameAs: socials.map(({ href }) => href),
+			},
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": "https://dilukshan.dev/contact/#breadcrumb",
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name: "Home", item: "https://dilukshan.dev/" },
+				{ "@type": "ListItem", position: 2, name: "Contact", item: "https://dilukshan.dev/contact/" },
+			],
+		},
+	],
+};
+
+const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
+---
+
+<Base
+	title="Contact | Dilukshan Niranjan"
+	description={seoDescription}
+	pathname="/contact/"
+	image={projects[0].image}
+	imageAlt="LegisDex, an AI contract workspace built by Dilukshan Niranjan"
+	structuredData={structuredData}
+>
+	<div class="page" data-field-main data-field-pace="1.7">
+		<div class="words">
+			<h1 data-field-text>Contact</h1>
+			<div data-reveal style="--delay: 500ms">
+				<a class="link email" href={`mailto:${email}`}>{email}</a>
+				<p class="text">I’m in Colombo, Sri Lanka, and available for freelance and contract work. Have something to build? Tell me about it.</p>
+			</div>
+			<ul data-reveal style="--delay: 900ms">
+				{socials.map(({ label, href }) => (
+					<li><a href={href} target="_blank" rel="noreferrer"><span class="mono">{label}</span><span class="url">{shortUrl(href)}</span></a></li>
+				))}
+			</ul>
+		</div>
+
+		<figure class="map" role="img" aria-label="Outline of Sri Lanka with Colombo marked on the west coast" data-map>
+			<div class="island" data-field-draw="sri-lanka"></div>
+			<canvas class="island plain" data-still="sri-lanka"></canvas>
+			<div class="town"></div>
+			<div class="colombo"><i></i><i></i></div>
+			<p class="place mono"><span>Colombo</span><span>6.93 N</span><span>79.86 E</span></p>
+		</figure>
+	</div>
+</Base>
+
+<style>
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 27rem) auto;
+		justify-content: space-between;
+		align-items: center;
+		gap: 48px;
+		width: min(100% - 2 * var(--edge), 1020px);
+		min-height: 100svh;
+		margin: 0 auto;
+		padding: 112px 0 96px;
+	}
+
+	h1 {
+		font-size: clamp(52px, 6vw, 88px);
+	}
+
+	.text {
+		margin-top: 12px;
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.55;
+		color: var(--soft);
+	}
+
+	.email {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		margin-top: 12px;
+		font-size: clamp(22px, 2vw, 28px);
+		letter-spacing: -0.01em;
+	}
+
+	ul {
+		margin-top: 30px;
+	}
+
+	li a {
+		display: grid;
+		grid-template-columns: 7em 1fr;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.url {
+		overflow-wrap: anywhere;
+		color: var(--soft);
+		transition: color 0.25s ease, translate 0.5s var(--out);
+	}
+
+	li a:hover .url,
+	li a:focus-visible .url {
+		color: var(--ink);
+		translate: 6px 0;
+	}
+
+	/* The box has the proportions of the drawing, so places on it can be marked in percent. */
+	.map {
+		--x: 14.8%;
+		--y: 73%;
+		--tall: min(66svh, 640px, 60vw);
+		--unit: calc(var(--tall) / 165);
+		position: relative;
+		height: var(--tall);
+		aspect-ratio: 400 / 660;
+	}
+
+	.island {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	:global([data-field="on"]) .plain {
+		visibility: hidden;
+	}
+
+	/* Without scripts there is nothing to draw it. */
+	:global(html:not([data-motion])) .map {
+		display: none;
+	}
+
+	:global(html:not([data-motion])) .page {
+		justify-content: center;
+	}
+
+	/* A light at Colombo. It comes on once the island is there; until then the town is dark. */
+	.town,
+	.colombo {
+		position: absolute;
+		top: var(--y);
+		left: var(--x);
+		width: 0;
+		height: 0;
+		transition: opacity 2.2s ease-in-out;
+	}
+
+	.town {
+		opacity: 0;
+	}
+
+	.town::before {
+		content: "";
+		position: absolute;
+		inset: calc(-8.5 * var(--unit));
+		background: radial-gradient(closest-side, var(--bg) 45%, transparent);
+	}
+
+	.colombo::before {
+		content: "";
+		position: absolute;
+		inset: -110px;
+		background: radial-gradient(closest-side, rgb(235 235 255 / 0.75), rgb(200 200 245 / 0.26) 9%, rgb(160 160 220 / 0.1) 32%, transparent);
+	}
+
+	.colombo i {
+		position: absolute;
+		inset: -90px;
+		border: 1px solid rgb(225 225 250 / 0.7);
+		border-radius: 50%;
+		opacity: 0;
+	}
+
+	:global([data-motion="on"]) .colombo i {
+		animation: ring 7s linear infinite;
+	}
+
+	:global([data-motion="on"]) .colombo i + i {
+		animation-delay: 1.1s;
+	}
+
+	@keyframes ring {
+		from {
+			opacity: 0;
+			transform: scale(0.16);
+		}
+
+		8% {
+			opacity: 0.8;
+		}
+
+		60%,
+		to {
+			opacity: 0;
+			transform: none;
+		}
+	}
+
+	.place {
+		position: absolute;
+		top: var(--y);
+		right: calc(100% - var(--x) + 74px);
+		display: grid;
+		text-align: right;
+		white-space: nowrap;
+		transform: translateY(-0.75em);
+		transition: opacity 1.6s ease-in-out 0.9s;
+	}
+
+	.place::after {
+		content: "";
+		position: absolute;
+		top: 0.75em;
+		left: calc(100% + 10px);
+		width: 38px;
+		height: 1px;
+		background: var(--faint);
+		transform-origin: right;
+		transition: transform 1.4s ease-in-out 0.5s;
+	}
+
+	:global([data-field="on"][data-motion="on"]) .map:not([data-lit]) :is(.colombo, .place) {
+		opacity: 0;
+	}
+
+	:global([data-field="on"][data-motion="on"]) .map[data-dark]:not([data-lit]) .town {
+		opacity: 1;
+		animation: dim 0.8s ease-in 2s backwards;
+	}
+
+	@keyframes dim {
+		from {
+			opacity: 0;
+		}
+	}
+
+	:global([data-field="on"][data-motion="on"]) .map:not([data-lit]) .colombo i {
+		animation: none;
+	}
+
+	:global([data-field="on"][data-motion="on"]) .map:not([data-lit]) .place::after {
+		transform: scaleX(0);
+	}
+
+	/* A short window: everything a little closer together, so that the links still fit. */
+	@media (min-width: 901px) and (max-height: 760px) {
+		.page {
+			padding: 100px 0 56px;
+		}
+
+		h1 {
+			font-size: clamp(44px, 4.6vw, 64px);
+		}
+
+		.text,
+		.email {
+			margin-top: 6px;
+		}
+
+		ul {
+			margin-top: 12px;
+		}
+
+		li a {
+			min-height: 38px;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.page {
+			grid-template-columns: min(100%, 27rem);
+			justify-content: center;
+			align-content: start;
+			gap: 0;
+			padding-top: 122px;
+		}
+
+		/* Small enough to leave the email address on the first screen. */
+		.map {
+			--tall: clamp(240px, 100svh - 378px, min(46svh, 440px));
+			grid-row: 1;
+			justify-self: center;
+			margin: 0 0 12px 56px;
+		}
+
+		.place {
+			right: calc(100% - var(--x) + 44px);
+		}
+
+		.place::after {
+			left: calc(100% + 8px);
+			width: 18px;
+		}
+
+		.colombo::before {
+			inset: -70px;
+		}
+
+		.colombo i {
+			inset: -56px;
+		}
+
+		li a {
+			grid-template-columns: 92px 1fr;
+			min-height: 48px;
+		}
+	}
+</style>
+
+<script>
+	import "../../scripts/still";
+	import { mount, motionOn } from "../../scripts/motion";
+
+	/** Colombo lights up last: when the island has settled, or after a while if it never does. */
+	mount("[data-map]", (map) => {
+		const light = () => map.setAttribute("data-lit", "");
+		if (!motionOn() || document.documentElement.dataset.field !== "on") return light();
+		const dark = () => map.setAttribute("data-dark", "");
+		const late = window.setTimeout(light, 9000);
+		document.addEventListener("field:blow", dark, { once: true });
+		document.addEventListener("field:form", light, { once: true });
+		return () => {
+			clearTimeout(late);
+			document.removeEventListener("field:blow", dark);
+			document.removeEventListener("field:form", light);
+		};
+	});
+</script>

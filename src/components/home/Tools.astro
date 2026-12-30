@@ -1,0 +1,111 @@
+---
+import Take from "../Take.astro";
+
+/** The logos in public/tech/ink are redrawn in one light grey, so that grains, and eyes, can read them on black. */
+const tools = [
+	{ name: "Rust", file: "rust" },
+	{ name: "React", file: "react" },
+	{ name: "Three.js", file: "three" },
+	{ name: "OpenAI", file: "openai" },
+	{ name: "TypeScript", file: "typescript" },
+	{ name: "Electron", file: "electron" },
+	{ name: "Zig", file: "zig" },
+	{ name: "Next.js", file: "nextjs" },
+	{ name: "PostgreSQL", file: "postgresql" },
+	{ name: "CF Workers", file: "workers" },
+	{ name: "Svelte", file: "svelte" },
+	{ name: "GSAP", file: "gsap" },
+	{ name: "Win32", file: "win32" },
+	{ name: "Astro", file: "astro" },
+].map(({ name, file }) => ({ name, logo: `/tech/ink/${file}.svg` }));
+---
+
+<Take tall={1.8} pace={1.2}>
+	<ul slot="picture" aria-labelledby="tools-title">
+		{tools.map(({ name, logo }) => (
+			<li>
+				<span data-field-image={logo}><img src={logo} alt="" loading="lazy" /></span>
+				<b class="mono">{name}</b>
+			</li>
+		))}
+	</ul>
+	<h3 id="tools-title">Tools I build with</h3>
+</Take>
+
+<style>
+	ul {
+		--logo: min(8.6vw, 14svh, 124px);
+		display: grid;
+		grid-template-columns: repeat(7, auto);
+		gap: clamp(24px, 6svh, 60px) clamp(20px, 3.6vw, 56px);
+	}
+
+	li {
+		display: grid;
+		justify-items: center;
+		gap: 14px;
+	}
+
+	span,
+	img {
+		display: block;
+		width: var(--logo);
+		height: var(--logo);
+	}
+
+	img {
+		object-fit: contain;
+	}
+
+	:global([data-field="on"]) img {
+		display: none;
+	}
+
+	b {
+		font-weight: 400;
+		color: var(--soft);
+		white-space: nowrap;
+	}
+
+	h3 {
+		font-size: clamp(22px, 1.9vw, 28px);
+	}
+
+	/* The names come up once the shapes are there to name. */
+	@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		:global([data-field="on"]) b {
+			opacity: clamp(0, (var(--near, 1) - 0.4) * 2, 1);
+		}
+	}
+
+	@media (max-width: 800px) {
+		ul {
+			--logo: min(14.5vw, 8.4svh, 76px);
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: clamp(12px, 2.6svh, 26px) 0;
+		}
+
+		li {
+			width: 25%;
+			gap: 8px;
+		}
+
+		b {
+			letter-spacing: -0.03em;
+		}
+	}
+
+	@media (max-height: 520px) and (min-width: 560px) {
+		ul {
+			--logo: min(8vw, 15svh);
+			gap: 14px 0;
+		}
+
+		li {
+			width: 14.2%;
+			gap: 4px;
+		}
+	}
+</style>

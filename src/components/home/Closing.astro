@@ -1,0 +1,65 @@
+---
+import { certifications } from "../../data/certifications";
+import { email } from "../../data/profile";
+import Take from "../Take.astro";
+---
+
+{/* The closing shot. */}
+<Take id="contact" tall={1.8} pace={1.5}>
+	<h2 slot="picture" data-field-text>Contact</h2>
+	<div class="end">
+		<p>Have something to build? Tell me about it. I’m in Colombo, Sri Lanka, and available for freelance and contract work.</p>
+		<a class="link email" href={`mailto:${email}`}>{email}</a>
+		<p class="more">My other profiles are on the <a class="link" href="/contact/">contact page</a>. I also have <a class="link" href="/certifications/">{certifications.length} certificates</a>.</p>
+	</div>
+</Take>
+
+<style>
+	h2 {
+		font-size: min(24vw, 17rem, 38svh);
+		line-height: 1;
+		letter-spacing: -0.045em;
+	}
+
+	.end {
+		display: grid;
+		justify-items: center;
+		max-width: 38rem;
+		margin-inline: auto;
+	}
+
+	p {
+		font-size: clamp(17px, 1.4vw, 20px);
+		line-height: 1.6;
+		color: var(--soft);
+	}
+
+	.email {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		margin: 14px 0;
+		font-size: clamp(24px, 2.4vw, 34px);
+		letter-spacing: -0.02em;
+	}
+
+	.more {
+		font-size: 16px;
+	}
+
+	@media (max-height: 640px) {
+		h2 {
+			font-size: min(24vw, 27svh);
+		}
+
+		p,
+		.more {
+			font-size: 15.5px;
+			line-height: 1.45;
+		}
+
+		.email {
+			margin: 0;
+		}
+	}
+</style>

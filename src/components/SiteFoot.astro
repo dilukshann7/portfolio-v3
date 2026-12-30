@@ -1,0 +1,82 @@
+---
+import { email, socials } from "../data/profile";
+import { stations } from "../data/stations";
+---
+
+{/* The quiet end of a page. Home and Contact close with their own contact block instead. */}
+<footer data-foot>
+	<div class="row">
+		<a class="link mail" data-edge href={`mailto:${email}`}>{email}</a>
+		<nav aria-label="Pages" data-edge>
+			<ul>{stations.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+		</nav>
+		<nav class="social" data-edge aria-label="Social profiles">
+			<ul>{socials.map(({ label, href }) => <li><a href={href} target="_blank" rel="noreferrer me">{label}</a></li>)}</ul>
+		</nav>
+	</div>
+</footer>
+
+<style>
+	/* The space below keeps the last line clear of the HUD. */
+	footer {
+		position: relative;
+		z-index: 1;
+		padding: 0 var(--pad) calc(var(--edge) + 84px);
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 12px 40px;
+		padding-top: 28px;
+		border-top: 1px solid var(--line);
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 8px;
+		margin: 0 -8px;
+	}
+
+	.mail {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.social {
+		margin-left: auto;
+	}
+
+	li a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 8px;
+		font-size: 15px;
+		color: var(--soft);
+		transition: color 0.2s ease;
+	}
+
+	li a:hover {
+		color: var(--ink);
+	}
+
+	@media (max-width: 1020px) {
+		.row {
+			flex-direction: column;
+			align-items: center;
+			gap: 8px;
+		}
+
+		ul {
+			justify-content: center;
+		}
+
+		.social {
+			margin-left: 0;
+		}
+	}
+</style>

@@ -1,0 +1,230 @@
+---
+import { projects } from "../../data/projects";
+
+/** Each of these is stated on the project's own page. */
+const facts: Record<string, string> = {
+	legisdex: "answers tied to the clause",
+	notesploy: "4 platforms, one product",
+	noxhd: "10 models in one viewer",
+	slopflare: "Ctrl K jumps to anything",
+	"equista-ai": "3 languages matched",
+	"rusty-download-manager": "up to 16 connections per file",
+	termicord: "a shortcut for every step",
+	"census-management-system": "from submission to approval",
+};
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+	<h2 class="unseen" id="work-title">Work</h2>
+	<ol>
+		{projects.map(({ slug, name, description, year, status }) => (
+			<li class="stop" data-stop>
+				<article class="view" data-stop-view>
+					<div class="frame">
+						<div class="drawing" data-field-draw={slug} aria-hidden="true"><canvas data-still={slug} /></div>
+						<div class="words">
+							<h3 class:list={{ long: name.length > 18 }} data-field-text>{name}</h3>
+							<div class="caption" data-caption>
+								<p class="mono" data-facts>{[year, status, facts[slug]].join(" · ")}</p>
+								<p class="about">{description}</p>
+								<a class="link" href={`/projects/${slug}/`}>Read the case study<span class="unseen">: {name}</span></a>
+							</div>
+						</div>
+					</div>
+				</article>
+			</li>
+		))}
+	</ol>
+</section>
+
+<style>
+	.work {
+		scroll-margin-top: -96px;
+	}
+
+	.stop {
+		--near: 1;
+	}
+
+	/* Without a camera this is a plain list, one project to a screen. */
+	.view {
+		display: grid;
+		align-items: center;
+		justify-items: center;
+		height: 100svh;
+		min-height: 420px;
+		padding: clamp(60px, 9svh, 92px) var(--edge) clamp(76px, 9.5svh, 96px);
+	}
+
+	/* The picture in the middle, its name and a few words under it. */
+	.frame {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		justify-items: center;
+		gap: clamp(16px, 3.2svh, 34px);
+		width: min(100%, 1100px);
+		height: 100%;
+		text-align: center;
+	}
+
+	.drawing {
+		position: relative;
+		width: 100%;
+		min-height: 30svh;
+	}
+
+	/* In a tall window a picture is only as high as it is wide, and comes down to its words. */
+	@media (max-aspect-ratio: 3 / 4) {
+		.view {
+			padding-bottom: 15svh;
+		}
+
+		.drawing {
+			align-self: end;
+			height: 100%;
+			max-height: 92vw;
+		}
+	}
+
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	:global([data-field="on"]) canvas {
+		display: none;
+	}
+
+	h3 {
+		font-size: clamp(42px, min(5vw, 9svh), 80px);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+
+	h3.long {
+		font-size: clamp(32px, min(4vw, 7.4svh), 62px);
+		letter-spacing: -0.025em;
+	}
+
+	.caption {
+		margin-top: clamp(8px, 1.5svh, 14px);
+	}
+
+	.about {
+		max-width: 32em;
+		margin: 8px auto 0;
+		font-size: 19px;
+		line-height: 1.5;
+		color: var(--soft);
+	}
+
+	.caption .link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	@media (max-width: 800px) {
+		.about {
+			font-size: 17px;
+			line-height: 1.4;
+		}
+	}
+
+	/* A phone on its side, or a page zoomed in. */
+	@media (max-height: 520px) {
+		.view {
+			padding: 40px var(--edge) 44px;
+		}
+
+		.frame {
+			gap: 8px;
+		}
+
+		.about {
+			margin-top: 0;
+			font-size: 15.5px;
+			line-height: 1.35;
+		}
+
+		.caption {
+			margin-top: 4px;
+		}
+
+		.caption .mono {
+			display: none;
+		}
+	}
+
+	/* Too small for a picture and words at once. */
+	@media (max-height: 520px) and (max-width: 559px) {
+		.view {
+			padding: 48px var(--edge) 72px;
+		}
+
+		.drawing {
+			display: none;
+		}
+	}
+
+	/*
+	 * The flight. Neighbouring stops overlap by one screen, so a caption fades
+	 * out where it stands while the camera moves on. This asks the browser and
+	 * not html[data-motion], which is missing for a moment on the way back to
+	 * the page, just when its scroll position is restored.
+	 */
+	@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		:global([data-flight]:not([data-plain])) .work {
+			/* A link to the work arrives where the first stop is in focus. */
+			scroll-margin-top: calc(-50svh - 96px);
+		}
+
+		:global([data-flight]:not([data-plain])) .stop {
+			height: 265svh;
+			pointer-events: none;
+		}
+
+		:global([data-flight]:not([data-plain])) .stop + .stop {
+			margin-top: -100svh;
+		}
+
+		:global([data-flight]:not([data-plain])) .view {
+			position: sticky;
+			top: 0;
+			height: 100svh;
+		}
+	}
+
+	/* Nothing can draw the shapes, so the words close up. */
+	@media (scripting: none) {
+		.drawing {
+			display: none;
+		}
+
+		.view {
+			height: auto;
+			min-height: 0;
+			padding-block: 40px;
+		}
+
+		.stop .frame {
+			grid-template-rows: auto;
+		}
+	}
+</style>
+
+<style is:global>
+	/* The words at a stop are there while the camera is, and gone before the name has moved away from them. */
+	[data-field="on"] [data-flight] [data-caption] {
+		--in: clamp(0, (var(--near, 1) - 0.66) * 3.2, 1);
+		opacity: var(--in);
+		translate: 0 calc((1 - var(--in)) * 10px);
+		/* Clipped away until it can be read, so nothing invisible can be clicked. */
+		clip-path: inset(-12px -12px calc((1 - clamp(0, (var(--near, 1) - 0.72) * 1000, 1)) * 200% - 12px));
+		pointer-events: auto;
+	}
+</style>

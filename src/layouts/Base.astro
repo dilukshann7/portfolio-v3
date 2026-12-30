@@ -1,0 +1,82 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import Cursor from "../components/Cursor.astro";
+import Field from "../components/Field.astro";
+import Gate from "../components/Gate.astro";
+import Hud from "../components/Hud.astro";
+import SeoHead from "../components/SeoHead.astro";
+import SiteFoot from "../components/SiteFoot.astro";
+import "../styles/global.css";
+
+type Props = ComponentProps<typeof SeoHead> & {
+	/** The closing row. Off by default on Home and Contact, which end with their own contact block. */
+	foot?: boolean;
+};
+
+const path = Astro.url.pathname;
+const { foot = !["/", "/contact/"].includes(path), ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none">
+	<head>
+		<SeoHead {...seo} />
+		<Font cssVariable="--font-figtree" preload />
+		<Font cssVariable="--font-geist-mono" preload />
+		<ClientRouter />
+		<script is:inline>
+			// Before first paint: animate only if the visitor is fine with it, and
+			// show the gate once a session. Everything also works without either.
+			(() => {
+				if (window.__motionBoot) return;
+				window.__motionBoot = true;
+				const root = document.documentElement;
+				const calm = matchMedia("(prefers-reduced-motion: reduce)");
+				const apply = () => (root.dataset.motion = calm.matches ? "off" : "on");
+				const canDraw = () => {
+					const gl = document.createElement("canvas").getContext("webgl2");
+					gl?.getExtension("WEBGL_lose_context")?.loseContext();
+					return !!gl;
+				};
+				apply();
+				document.addEventListener("astro:after-swap", apply);
+				// Whatever waits for a script that never arrives shows itself after all.
+				window.__motionTimer = setTimeout(() => (root.dataset.motion = "off"), 6000);
+				try {
+					if (!sessionStorage.getItem("entered")) {
+						if (!calm.matches && location.pathname === "/" && !location.hash && canDraw()) {
+							root.dataset.gate = "open";
+							window.__gateTimer = setTimeout(() => {
+								delete root.dataset.gate;
+								document.dispatchEvent(new Event("gate:gone"));
+							}, 6000);
+							return;
+						}
+						sessionStorage.setItem("entered", "1");
+					}
+				} catch {
+					// No storage, no gate.
+				}
+				// The HUD comes up a beat after the picture. Gone with the first navigation.
+				if (!calm.matches) root.dataset.dawn = "";
+			})();
+		</script>
+	</head>
+	<body>
+		<Field />
+		<a class="skip" href="#main">Skip to content</a>
+		<Hud />
+		{path === "/" && <Gate />}
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		{foot && <SiteFoot />}
+		<Cursor />
+		<script>
+			import "../scripts/motion";
+			import "../scripts/scramble";
+		</script>
+	</body>
+</html>
