@@ -1,0 +1,41 @@
+---
+import PageHead from "../components/PageHead.astro";
+import { projects } from "../data/projects";
+import Base from "../layouts/Base.astro";
+
+/* Shown for every address that doesn't exist. It has a second job: with a 404 page in place
+   Cloudflare Pages says "not found" for a missing file as well. Without one it sends the home
+   page instead, and in the first moments of a deploy browsers would keep that as a script. */
+---
+
+<Base
+	title="Page not found | Dilukshan Niranjan"
+	description="There is no page at this address."
+	pathname="/404/"
+	image={projects[0].image}
+	imageAlt="LegisDex, an AI contract workspace built by Dilukshan Niranjan"
+	lost
+>
+	<PageHead title="404" text="There’s no page here. The address may have a typo, or the page has moved.">
+		<ul>
+			<li><a class="link" href="/">Go home</a></li>
+			<li><a class="link" href="/projects/">See the work</a></li>
+		</ul>
+	</PageHead>
+</Base>
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 32px;
+		margin-top: 22px;
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+</style>
