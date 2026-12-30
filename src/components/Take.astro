@@ -1,0 +1,212 @@
+---
+/**
+ * One take: a tall stretch of page whose view stays put while the particles
+ * become its picture: in the middle of the frame, with its words under it. The
+ * engine turns the last picture into this one's [data-field-main] as the page
+ * scrolls, and writes --near (0..1) on [data-take].
+ *
+ * Slot "picture" holds words for the particles to write instead ([data-field-text]).
+ * With nothing to draw it is a held black: the grains drift loose behind the words.
+ */
+interface Props {
+	/** A key of drawings.ts. */
+	draw?: string;
+	/** A small thing seen from close by, no wider than its words can carry. */
+	close?: boolean;
+	/** Or a picture whose ink the grains take, such as a logo. */
+	image?: string;
+	/** Height of the stretch, in screens. */
+	tall?: number;
+	/** How slowly the picture forms if the page opens on it: 1 is a page change, 2 is the opening. */
+	pace?: number;
+	id?: string;
+}
+
+const { draw, close, image, tall = 1.7, pace, id } = Astro.props;
+const written = !draw && !image && Astro.slots.has("picture");
+const black = !draw && !image && !written;
+---
+
+<section class:list={["take", { black, written, close }]} data-take id={id} style={`--tall:${tall}`}>
+	<div class="view" data-take-view>
+		<div class="picture" data-field-main data-field-draw={draw} data-field-image={image} data-field-pace={pace} aria-hidden={written ? undefined : "true"}>
+			{draw && <canvas data-still={draw} />}
+			{image && <img class="still" src={image} alt="" loading="lazy" />}
+			<slot name="picture" />
+		</div>
+		{Astro.slots.has("default") && <div class="words" data-take-words><slot /></div>}
+	</div>
+</section>
+
+<script>
+	import { mount } from "../scripts/motion";
+	import "../scripts/still";
+
+	mount("[data-take]", (take) => {
+		const view = take.querySelector<HTMLElement>("[data-take-view]")!;
+
+		// A view taller than the window can't be held still, or its end would never
+		// show. It scrolls past like any other section then, and stays where it is
+		// on screen while that changes (an opened detail, a turned phone).
+		const sizes = new ResizeObserver(() => {
+			const loose = view.offsetHeight > window.innerHeight + 1;
+			if (loose === take.hasAttribute("data-loose")) return;
+			const before = view.getBoundingClientRect().top;
+			take.toggleAttribute("data-loose", loose);
+			const moved = view.getBoundingClientRect().top - before;
+			if (before <= 0 && take.getBoundingClientRect().bottom > 0) window.scrollBy({ top: moved, behavior: "instant" });
+		});
+		sizes.observe(view);
+
+		// Tabbing to a link goes to where its take is in focus.
+		const arrive = ({ target }: FocusEvent) => {
+			if ((target as HTMLElement).matches(":focus-visible") && !take.hasAttribute("data-loose")) take.scrollIntoView({ behavior: "smooth" });
+		};
+		take.addEventListener("focusin", arrive);
+
+		return () => {
+			sizes.disconnect();
+			take.removeEventListener("focusin", arrive);
+		};
+	});
+</script>
+
+<style>
+	.take {
+		--near: 1;
+		/* What the page keeps free above whatever it scrolls to; a take has its own space. */
+		--kept: 96px;
+		scroll-margin-top: calc(-1 * var(--kept));
+	}
+
+	.view {
+		position: relative;
+		display: grid;
+		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+		justify-items: center;
+		gap: clamp(16px, 3.4svh, 36px);
+		min-height: 100svh;
+		padding: clamp(64px, 9.5svh, 96px) var(--pad) clamp(84px, 11svh, 112px);
+		text-align: center;
+	}
+
+	.picture {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		min-height: 34svh;
+	}
+
+	/* In a tall window a picture is only as high as it is wide, and comes down to its words. */
+	@media (max-aspect-ratio: 3 / 4) {
+		.view {
+			padding-bottom: 17svh;
+		}
+
+		.picture[aria-hidden] {
+			align-self: end;
+			max-height: 92vw;
+		}
+	}
+
+	.close .picture {
+		width: min(100%, 118svh, 960px);
+	}
+
+	/* Written words and what is said about them stand together. */
+	.written .view {
+		grid-template-rows: auto auto;
+		align-content: center;
+		gap: clamp(28px, 6svh, 64px);
+	}
+
+	.written .picture {
+		height: auto;
+		min-height: 0;
+	}
+
+	.words {
+		position: relative;
+		width: 100%;
+	}
+
+	/* Words the particles write stand in the middle of the frame. */
+	.picture:not([aria-hidden]) {
+		display: grid;
+		place-items: center;
+		place-content: center;
+	}
+
+	.black .view {
+		grid-template-rows: auto;
+		align-items: center;
+	}
+
+	.black .picture {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		max-height: none;
+	}
+
+	@media (max-height: 520px) {
+		.take {
+			--kept: 56px;
+		}
+
+		.view {
+			gap: 10px;
+			padding-block: 44px 52px;
+		}
+	}
+
+	canvas,
+	.still {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	.still {
+		filter: var(--still, grayscale(1));
+	}
+
+	:global([data-field="on"]) :is(canvas, .still) {
+		visibility: hidden;
+	}
+
+	@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		/* A link to a take arrives in the middle of its hold. */
+		:global([data-field="on"]) .take:not([data-loose]) {
+			height: calc(var(--tall) * 100svh);
+			scroll-margin-top: calc((1 - var(--tall)) * 50svh - var(--kept));
+		}
+
+		:global([data-field="on"]) .take:not([data-loose]) .view {
+			position: sticky;
+			top: 0;
+		}
+
+		/* The words fade in with the shot, and can’t be clicked while they can’t be read. No blur here: every new strength of it makes the browser stop and compile. */
+		:global([data-field="on"]) .take:not([data-loose]) .words {
+			--in: clamp(0, (var(--near) - 0.3) * 2, 1);
+			opacity: var(--in);
+			translate: 0 calc((1 - var(--in)) * 18px);
+			clip-path: inset(-24px -24px calc((1 - clamp(0, var(--in) * 1000, 1)) * 200% - 24px));
+		}
+	}
+
+	@media (scripting: none) {
+		.picture[aria-hidden] {
+			display: none;
+		}
+
+		.take .view {
+			grid-template-rows: auto;
+			min-height: 0;
+			padding-block: 40px;
+		}
+	}
+</style>

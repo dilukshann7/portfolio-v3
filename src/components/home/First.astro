@@ -1,0 +1,130 @@
+---
+/** The first screen: a name made of particles and one quiet paragraph. */
+---
+
+<section class="first" data-first>
+	<div class="column">
+		<h1 data-field-main data-field-text data-field-pace="1.3">Dilukshan<br />Niranjan</h1>
+		<div class="leaves">
+			<p class="later">
+				I’m a full-stack developer and AI engineer in Colombo, Sri Lanka. I build AI products like <a class="link" href="/projects/legisdex/">LegisDex</a> and <a class="link" href="/projects/notesploy/">Notesploy</a>, 3D websites like <a class="link" href="/projects/noxhd/">NoxHD</a>, and desktop apps like <a class="link" href="/projects/rusty-download-manager/">Rusty</a>. I’m available for freelance and contract work: <a class="link" href="/contact/">write to me</a>.
+			</p>
+		</div>
+	</div>
+	<div class="leaves">
+		<a class="hint mono later" href="#work"><span class="sweep">Scroll to <span class="fly">fly through</span><span class="see">see</span> the work</span></a>
+	</div>
+</section>
+
+<style>
+	.first {
+		/* The longer word is 4.05 times as wide as the letters are tall. */
+		--name: min(21.8vw, max(8.2rem, 12vw), 20svh);
+		display: grid;
+		grid-template-rows: 1fr auto;
+		justify-items: center;
+		min-height: 100svh;
+		/* Clear of the corners, and of the edges where the page fades out. */
+		padding: clamp(72px, 12svh, 128px) var(--edge) 88px;
+	}
+
+	.column {
+		align-self: center;
+		display: grid;
+		justify-items: center;
+		width: 100%;
+		text-align: center;
+	}
+
+	h1 {
+		font-size: var(--name);
+		line-height: 0.96;
+		letter-spacing: -0.035em;
+		white-space: nowrap;
+	}
+
+	p {
+		max-width: 36rem;
+		margin-top: clamp(24px, 4.4svh, 44px);
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.6;
+		color: var(--soft);
+	}
+
+	.hint {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 8px;
+	}
+
+	.fly {
+		display: none;
+	}
+
+	/* A phone on its side, or a page zoomed in: the paragraph moves beside the name. */
+	@media (max-height: 520px) and (min-width: 600px) {
+		.first {
+			--name: min(9.6vw, 27svh);
+			padding: 56px var(--edge) 48px;
+		}
+
+		.column {
+			display: grid;
+			grid-template-columns: auto minmax(0, 30rem);
+			place-content: center;
+			align-items: center;
+			gap: clamp(24px, 5vw, 64px);
+			text-align: left;
+		}
+
+		p {
+			margin-top: 0;
+			font-size: clamp(16px, 2.1vw, 18px);
+			line-height: 1.5;
+		}
+	}
+
+	@media (max-width: 720px) and (min-height: 521px) {
+		.first {
+			padding-top: 132px;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		:global([data-field="on"]) .fly {
+			display: inline;
+		}
+
+		:global([data-field="on"]) .see {
+			display: none;
+		}
+
+		/* The name first, then the words (home.ts). */
+		:global([data-field="on"][data-motion="on"]) .first:not([data-said]) .later {
+			opacity: 0;
+		}
+
+		.first[data-said] .later {
+			animation: later 1.6s ease-in-out both;
+		}
+
+		.first[data-said] .hint {
+			animation-delay: 0.9s;
+		}
+
+		/* They are gone before the name, on its way past the camera, gets to them. */
+		:global([data-field="on"]) .leaves {
+			opacity: calc(1 - var(--gone, 0));
+			translate: 0 calc(var(--gone, 0) * -14px);
+			clip-path: inset(-12px -12px calc((1 - clamp(0, (1 - var(--gone, 0)) * 1000, 1)) * 200% - 12px));
+		}
+	}
+
+	@keyframes later {
+		from {
+			opacity: 0;
+			translate: 0 10px;
+		}
+	}
+</style>

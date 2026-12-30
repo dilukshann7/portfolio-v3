@@ -1,13 +1,30 @@
 ---
 import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
+import type { ComponentProps } from "astro/types";
 import datacamp from "../../assets/certifications/datacamp-ai-eng.jpg";
+import Certificate from "../../components/certs/Certificate.astro";
+import PageHead from "../../components/PageHead.astro";
 import { certifications } from "../../data/certifications";
-import { projects } from "../../data/projects";
 import Base from "../../layouts/Base.astro";
 
 const images = import.meta.glob<{ default: ImageMetadata }>("../../assets/certifications/*.jpg", { eager: true });
 const imageFor = (path?: string) => path && images[`../../assets/certifications/${path.split("/").pop()}`]?.default;
+
+/** How each one is filmed: no two in a row look alike, even from the same issuer. */
+const shots: Record<string, Pick<ComponentProps<typeof Certificate>, "small" | "name"> & { mark: string }> = {
+	"developing-ai-applications": { mark: "datacamp.svg" },
+	"ai-engineer-for-developers-associate": { mark: "datacamp.svg", name: "DataCamp" },
+	"foundational-c-sharp-with-microsoft": { mark: "microsoft.svg", small: true },
+	"meta-front-end-developer-specialization": { mark: "meta.svg" },
+	"postman-api-fundamentals-student-expert": { mark: "postman.svg" },
+	"automate-the-boring-stuff-with-python": { mark: "udemy.svg" },
+	"learn-typescript": { mark: "scrimba.svg", name: "Scrimba" },
+	"html-css-javascript-for-web-developers": { mark: "johns-hopkins.webp" },
+};
+const shotOf = ({ slug, logo }: (typeof certifications)[number]) => {
+	const { mark, ...shot } = shots[slug] ?? { mark: undefined };
+	return { ...shot, mark: mark ? `/certifications/logos/ink/${mark}` : logo };
+};
 
 const seoDescription = "View verified AI engineering, frontend development, API, Python, TypeScript, and C# certifications earned by Dilukshan Niranjan.";
 const structuredData = {
@@ -66,171 +83,67 @@ const structuredData = {
 	imageAlt="AI engineering certification earned by Dilukshan Niranjan"
 	structuredData={structuredData}
 >
-	<header>
-		<h1>Certificates</h1>
-		<p>Every one links to the issuer, so you can check it.</p>
-	</header>
+	<PageHead title="Certificates" text="Every one links to the issuer, so you can check it.">
+		<nav class="index" aria-label="Certificates on this page">
+			<ol>
+				{certifications.map(({ slug, title, issued }) => (
+					<li data-edge><a href={`#${slug}`}>{title}<span class="mono">{issued}</span></a></li>
+				))}
+			</ol>
+		</nav>
+	</PageHead>
 
 	<ol>
-		{certifications.map((certification, index) => {
-			const image = imageFor(certification.certificateImage);
-			return (
-				<li>
-					<details open={index === 0}>
-						<summary>
-							<span class="number">{projects.length + 1 + index}</span>
-							<h2>{certification.title}</h2>
-							<span class="issuer">{certification.issuer}</span>
-							<span class="date">{certification.issued}{certification.expires && `, valid until ${certification.expires}`}</span>
-							<span class="sign" aria-hidden="true"></span>
-						</summary>
-						<div class="detail">
-							<div class="facts">
-								<p>{certification.skills.join(", ")}</p>
-								<p class="soft">Credential ID <span class="id">{certification.credentialId}</span></p>
-								<p class="links">
-									<a class="button" href={certification.verificationUrl} target="_blank" rel="noreferrer">Verify with {certification.issuer.replace(/^The /, "")}</a>
-									<a class="link" href={certification.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn record</a>
-								</p>
-							</div>
-							{image && <Image src={image} alt={`${certification.title} certificate`} widths={[480, 960]} sizes="(max-width: 800px) 100vw, 40vw" />}
-						</div>
-					</details>
-				</li>
-			);
-		})}
+		{certifications.map((certification) => (
+			<Certificate certification={certification} paper={imageFor(certification.certificateImage) || undefined} {...shotOf(certification)} />
+		))}
 	</ol>
 </Base>
 
 <style>
-	header {
+	.index {
+		width: min(100%, 940px);
+		margin: clamp(28px, 6svh, 64px) auto 0;
+	}
+
+	.index ol {
 		display: grid;
-		gap: clamp(20px, 2.4vw, 40px);
-		padding: clamp(120px, 13vw, 220px) var(--pad) clamp(36px, 4vw, 72px);
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: repeat(4, auto);
+		grid-auto-flow: column;
+		gap: 0 clamp(24px, 5vw, 64px);
 	}
 
-	h1 {
-		font-size: clamp(56px, 13vw, 236px);
-		letter-spacing: -0.055em;
-		line-height: 0.86;
-		margin-left: -0.05em;
-	}
-
-	header p {
-		font-size: var(--text-lg);
-		letter-spacing: -0.01em;
-	}
-
-	ol {
-		margin: 0 var(--pad) var(--section);
-		border-top: 2px solid var(--ink);
-	}
-
-	li {
-		border-bottom: 1px solid var(--line);
-	}
-
-	summary {
-		display: grid;
-		grid-template-columns: 2.4em 6fr 3fr 3fr 20px;
-		gap: 4px var(--gap);
-		align-items: baseline;
-		padding: 18px 0;
-		cursor: pointer;
-		list-style: none;
-	}
-
-	summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.number,
-	.id {
-		font-family: var(--mono);
-		font-size: 13px;
-	}
-
-	.id {
-		overflow-wrap: anywhere;
-	}
-
-	h2 {
-		justify-self: start;
-		font-size: var(--text-lg);
-		letter-spacing: -0.02em;
-		line-height: 1.15;
-		background: linear-gradient(var(--ink), var(--ink)) 0 60% / 0% 100% no-repeat;
-		transition: background-size 0.45s var(--out), color 0.2s ease;
-	}
-
-	summary:hover h2,
-	details[open] h2 {
-		color: var(--paper);
-		background-size: 100% 100%;
-	}
-
-	.date {
-		color: var(--soft);
-	}
-
-	.sign {
-		align-self: center;
-		width: 16px;
-		height: 16px;
-		background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-		transition: transform 0.4s var(--out);
-	}
-
-	details[open] .sign {
-		transform: rotate(45deg);
-	}
-
-	.detail {
-		display: grid;
-		grid-template-columns: 1fr 40vw;
-		gap: 32px var(--gap);
-		padding: 8px 0 40px calc(2.4em + var(--gap));
-	}
-
-	.detail :global(img) {
-		width: 100%;
-		height: auto;
-		background: var(--wash);
-	}
-
-	.facts {
-		display: grid;
-		align-content: start;
-		gap: 16px;
-		max-width: 32em;
-	}
-
-	.links {
+	.index a {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px 24px;
-		margin-top: 8px;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 20px;
+		padding: 8px 0;
+		line-height: 1.35;
+		text-align: left;
+		color: var(--soft);
+		transition: color 0.3s ease;
+	}
+
+	.index a:hover,
+	.index a:focus-visible {
+		color: var(--ink);
+	}
+
+	.index .mono {
+		white-space: nowrap;
 	}
 
 	@media (max-width: 800px) {
-		summary {
-			grid-template-columns: 1.8em 1fr 16px;
-		}
-
-		.issuer,
-		.date {
-			grid-column: 2;
-		}
-
-		.sign {
-			grid-column: 3;
-			grid-row: 1;
-		}
-
-		.detail {
+		.index ol {
 			grid-template-columns: 1fr;
-			padding-left: 0;
+			grid-template-rows: auto;
+			grid-auto-flow: row;
+		}
+
+		.index a {
+			padding: 10px 0;
 		}
 	}
 </style>

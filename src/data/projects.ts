@@ -15,7 +15,7 @@ export type ProjectLink = {
 };
 
 export type Project = {
-	/** Reference number used for every citation on the site. */
+	/** Stable number, used to point at a project from other content. */
 	ref: number;
 	slug: string;
 	year: string;
@@ -30,15 +30,10 @@ export type Project = {
 	credit?: string;
 	stack: string[];
 	highlights: string[];
-	/** The project's own colour, and the text colour that reads on it. */
-	color: string;
-	ink: string;
 	/** Only for link previews; pages draw a scene from components/scenes instead. */
 	image: ImageMetadata;
 	imageAlt: string;
 	links: ProjectLink[];
-	/** Shown in the opening scene. The projects that have it are the lead projects. */
-	evidence?: string;
 };
 
 export const projects: Project[] = [
@@ -59,12 +54,9 @@ export const projects: Project[] = [
 		platform: "Web app",
 		stack: ["Next.js", "TypeScript", "OpenAI", "PostgreSQL", "Drizzle ORM", "Stripe", "Payload CMS", "Three.js"],
 		highlights: ["Contract Q&A with clause-backed answers", "Compliance checks and reports", "Risks turned into tracked issues"],
-		color: "#2440f0",
-		ink: "#ffffff",
 		image: legisdex,
 		imageAlt: "LegisDex homepage beside a contract question and its clause-backed answer",
 		links: [{ label: "Open LegisDex", href: "https://legisdex.com/", type: "live" }],
-		evidence: "Ask a construction contract a question. The answer comes from the clause, and shows you which one.",
 	},
 	{
 		ref: 2,
@@ -83,15 +75,12 @@ export const projects: Project[] = [
 		platform: "Web, mobile, browser and desktop",
 		stack: ["TypeScript", "React", "Cloudflare", "Electron"],
 		highlights: ["Notes from videos and articles", "Search by any word you remember", "Desktop app with offline reading and editing"],
-		color: "#c9b6ff",
-		ink: "#1c1033",
 		image: notesploy,
 		imageAlt: "Notesploy homepage with saved videos and notes around a search bar",
 		links: [
 			{ label: "Open Notesploy", href: "https://notesploy.com/", type: "live" },
 			{ label: "Desktop app source", href: "https://github.com/notesploy/notesploy-desktop", type: "repository" },
 		],
-		evidence: "Save a Reel, a TikTok or an article. Find it again by the one word you remember. Try “pasta”.",
 	},
 	{
 		ref: 3,
@@ -110,15 +99,12 @@ export const projects: Project[] = [
 		platform: "Web and WebGL",
 		stack: ["Next.js", "TypeScript", "WebGL", "GSAP", "Tailwind CSS"],
 		highlights: ["Ten models in one viewer", "Finishes you can compare", "English and French"],
-		color: "#0a0d18",
-		ink: "#f3f5fb",
 		image: noxhd,
 		imageAlt: "NoxHD homepage with a pergola shown half as wireframe and half as a finished render",
 		links: [
 			{ label: "Open the 3D viewer", href: "https://poolspace.noxhd.com/models", type: "live" },
 			{ label: "Visit NoxHD", href: "https://www.noxhd.com/", type: "live" },
 		],
-		evidence: "A 3D viewer for pools and spas, and the studio site around it. Go on, drag the tub.",
 	},
 	{
 		ref: 4,
@@ -137,15 +123,12 @@ export const projects: Project[] = [
 		platform: "Windows",
 		stack: ["Electron", "React", "TypeScript"],
 		highlights: ["View-only or full access, with an encrypted token", "Jump anywhere with Ctrl K", "Mock mode for trying it without an account"],
-		color: "#93dfa0",
-		ink: "#0c2413",
 		image: slopflare,
 		imageAlt: "Slopflare overview page with made-up traffic data",
 		links: [
 			{ label: "Download for Windows", href: "https://github.com/dilukshann7/slopflare/releases/latest", type: "live" },
 			{ label: "View source", href: "https://github.com/dilukshann7/slopflare", type: "repository" },
 		],
-		evidence: "An unofficial Windows client for the whole dashboard. The numbers here are made up; the app isn’t.",
 	},
 	{
 		ref: 5,
@@ -165,8 +148,6 @@ export const projects: Project[] = [
 		credit: "Built with three teammates for the Higher Diploma in Software Engineering at NIBM.",
 		stack: ["Next.js", "React", "PostgreSQL", "pgvector", "Cloudflare Workers"],
 		highlights: ["Matching by text and photo", "Ownership checks with hidden questions", "English, Sinhala and Tamil"],
-		color: "#ffa3d1",
-		ink: "#1b1233",
 		image: equista,
 		imageAlt: "EquistaAI desk dashboard with claims waiting to be checked, using invented demo data",
 		links: [{ label: "View source", href: "https://github.com/anjanadulan/Equista-Ai", type: "repository" }],
@@ -188,8 +169,6 @@ export const projects: Project[] = [
 		platform: "Windows",
 		stack: ["Rust", "Win32", "JavaScript"],
 		highlights: ["1–16 connections per file", "Resume that survives a restart", "Chrome, Edge, Brave and Firefox capture"],
-		color: "#ff8147",
-		ink: "#200f05",
 		image: rustyLogo,
 		imageAlt: "Rusty Download Manager logo",
 		links: [{ label: "View source", href: "https://github.com/dilukshann7/rusty_idm", type: "repository" }],
@@ -211,8 +190,6 @@ export const projects: Project[] = [
 		platform: "Terminal",
 		stack: ["Bun", "TypeScript", "OpenTUI", "Zig", "Discord API"],
 		highlights: ["Runs in the terminal", "Skips file types you don’t want", "A shortcut for every step"],
-		color: "#2b1459",
-		ink: "#eadcff",
 		image: termicord,
 		imageAlt: "termicord running in a terminal with fields for token, channel and download folder",
 		links: [{ label: "View source", href: "https://github.com/dilukshann7/termicord", type: "repository" }],
@@ -234,8 +211,6 @@ export const projects: Project[] = [
 		platform: "Web app",
 		stack: ["SvelteKit", "Tailwind CSS", "Drizzle ORM", "PostgreSQL", "Better Auth", "Zod"],
 		highlights: ["From submission to approval", "Admin review", "Made for a real local office"],
-		color: "#a9d3ff",
-		ink: "#0b2340",
 		image: census,
 		imageAlt: "Cover artwork for the Census Management System",
 		links: [
@@ -245,13 +220,6 @@ export const projects: Project[] = [
 	},
 ];
 
-/** The four projects in the opening scene. */
-export const leadProjects = projects.filter((project) => project.evidence);
-export const moreProjects = projects.filter((project) => !project.evidence);
-
-/** Inline style that hands a project's colours to a component. */
-export const tone = ({ color, ink }: Project) => `--panel:${color};--panel-ink:${ink}`;
-
 /** Smaller things worth a line, not a page. */
 export const alsoBuilt = [
 	{ name: "rusty_dlp", note: "a desktop app for yt-dlp, in Rust", href: "https://github.com/dilukshann7/rusty_dlp" },
@@ -260,3 +228,5 @@ export const alsoBuilt = [
 	{ name: "NIBM Calendar Sync", note: "a timetable that stays up to date", href: "https://calsync.dilukshan.dev" },
 	{ name: "ImagePress", note: "offline batch image compression", href: "https://github.com/dilukshann7/imagepress" },
 ];
+
+export const projectBy = (ref: number) => projects.find((project) => project.ref === ref)!;

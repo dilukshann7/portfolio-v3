@@ -1,0 +1,68 @@
+---
+---
+
+<i class="cursor" aria-hidden="true" data-cursor-dot transition:persist="cursor"></i>
+
+<script>
+	import "../scripts/cursor";
+</script>
+
+<style>
+	.cursor {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 90;
+		display: none;
+		width: 0;
+		height: 0;
+		pointer-events: none;
+	}
+
+	:global([data-cursor="on"]) .cursor {
+		display: block;
+	}
+
+	.cursor::before,
+	.cursor::after {
+		content: "";
+		position: absolute;
+		border-radius: 50%;
+		transition: transform 0.35s var(--out), opacity 0.25s ease;
+	}
+
+	.cursor::before {
+		inset: -5px;
+		background: #fff;
+		/* The dark rim can only be seen over something white. */
+		box-shadow: 0 0 0 1.5px rgb(4 4 5 / 0.7), 0 0 12px 1px rgb(220 220 245 / 0.55);
+	}
+
+	.cursor::after {
+		inset: -17px;
+		border: 1px solid rgb(255 255 255 / 0.75);
+		box-shadow: 0 0 0 1px rgb(4 4 5 / 0.6), inset 0 0 0 1px rgb(4 4 5 / 0.6);
+		opacity: 0;
+		transform: scale(0.3);
+	}
+
+	.cursor[data-over]::before {
+		transform: scale(0.35);
+	}
+
+	.cursor[data-over]::after {
+		opacity: 1;
+		transform: none;
+	}
+
+	.cursor[data-down]::after {
+		transform: scale(0.8);
+	}
+</style>
+
+<style is:global>
+	/* The real cursor stays where precision matters. */
+	[data-cursor="on"] :not(.scene, .scene *, input, textarea, select) {
+		cursor: none;
+	}
+</style>

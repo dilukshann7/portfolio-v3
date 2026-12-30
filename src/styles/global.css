@@ -1,32 +1,43 @@
 :root {
-	--paper: #fff;
-	--wash: #f3f4f6;
-	--ink: #0b0b0c;
-	--soft: #63646b;
-	--line: #dfe0e4;
+	--bg: #040405;
+	--ink: #f2f2f4;
+	--soft: #9a9aa2;
+	--faint: #85858d;
+	--line: rgb(255 255 255 / 0.12);
+	--tint: #8f8fb8;
 
-	--sans: var(--font-special-gothic);
-	--mono: var(--font-spline-mono);
+	--display: var(--font-figtree);
+	--sans: var(--font-figtree);
+	--mono: var(--font-geist-mono);
 
-	--pad: clamp(20px, 2.8vw, 48px);
-	--gap: clamp(14px, 1.6vw, 28px);
-	--section: clamp(88px, 12vw, 200px);
+	--edge: clamp(20px, 2.2vw, 32px);
+	--col: 34rem;
+	--wide: 1120px;
+	--pad: max(var(--edge), (100vw - var(--wide)) / 2);
+	--section: clamp(96px, 14vh, 180px);
+	--radius: 12px;
+	--out: cubic-bezier(0.23, 1, 0.32, 1);
+	/* For everything that behaves like a camera or a curtain: slow to start, long to settle. */
+	--slow: cubic-bezier(0.5, 0, 0.18, 1);
 
-	--text: clamp(16px, 0.35vw + 14.5px, 20px);
-	--text-lg: clamp(19px, 0.8vw + 15px, 28px);
-	--title: clamp(40px, 6vw, 104px);
-
-	--out: cubic-bezier(0.16, 1, 0.3, 1);
-	--in-out: cubic-bezier(0.7, 0, 0.2, 1);
-
-	color-scheme: light;
+	color-scheme: dark;
 	font-family: var(--sans);
-	font-size: var(--text);
-	line-height: 1.45;
+	font-size: 17px;
+	line-height: 1.55;
 	color: var(--ink);
-	background: var(--paper);
+	background: var(--bg);
+	/* What the browser scrolls to must clear the HUD, whichever way it comes in. */
+	scroll-padding: 96px 0 calc(var(--edge) + 100px);
 	-webkit-font-smoothing: antialiased;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	text-rendering: optimizeLegibility;
+}
+
+@media (max-height: 520px) {
+	:root {
+		scroll-padding-block: 56px 72px;
+	}
 }
 
 *,
@@ -39,6 +50,60 @@ body {
 	margin: 0;
 	min-width: 320px;
 	overflow-x: clip;
+}
+
+/* A thin pale line in the dark. */
+::-webkit-scrollbar {
+	width: 12px;
+	height: 12px;
+	background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+	min-height: 56px;
+	border: 4px solid transparent;
+	border-radius: 99px;
+	background: rgb(165 165 195 / 0.38) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	border-width: 3px;
+	background-color: rgb(200 200 225 / 0.62);
+}
+
+::-webkit-scrollbar-thumb:active {
+	border-width: 3px;
+	background-color: var(--ink);
+}
+
+::-webkit-scrollbar-corner {
+	background: var(--bg);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: #55555f var(--bg);
+	}
+}
+
+/* Above the particles, below the HUD. */
+main {
+	display: block;
+	position: relative;
+	z-index: 1;
+	min-height: 100svh;
+}
+
+/* Every page comes up out of the dark, the way a shot does. */
+[data-motion="on"] :is(main, [data-foot]) {
+	animation: dissolve 1.4s ease-in-out 0.1s backwards;
+}
+
+@keyframes dissolve {
+	from {
+		opacity: 0;
+	}
 }
 
 h1,
@@ -62,9 +127,10 @@ ul {
 h1,
 h2,
 h3 {
-	font-weight: 500;
+	font-family: var(--display);
+	font-weight: 600;
 	letter-spacing: -0.03em;
-	line-height: 1;
+	line-height: 1.08;
 	text-wrap: balance;
 }
 
@@ -77,66 +143,143 @@ a {
 	text-decoration: none;
 }
 
-img {
+a,
+button,
+summary {
+	-webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg {
 	display: block;
 	max-width: 100%;
 }
 
 ::selection {
-	color: var(--paper);
+	color: var(--bg);
 	background: var(--ink);
 }
 
 :focus-visible {
-	outline: 3px solid currentColor;
-	outline-offset: 3px;
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+	border-radius: 3px;
 }
 
-.title {
-	font-size: var(--title);
-	letter-spacing: -0.04em;
-	line-height: 0.95;
+[tabindex="-1"]:focus {
+	outline: none;
+}
+
+/* Labels, dates, the HUD: the smallest text there is. */
+.mono {
+	font-family: var(--mono);
+	font-size: 12px;
+	line-height: 1.5;
+	letter-spacing: 0.01em;
+	color: var(--faint);
 }
 
 .soft {
 	color: var(--soft);
 }
 
-/* An inline link: the underline fills up behind it. */
 .link {
-	padding: 0.06em 0.1em;
-	margin: -0.06em -0.1em;
-	background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 0.07em no-repeat;
-	transition: background-size 0.35s var(--out), color 0.15s ease;
+	font-weight: 600;
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.28em;
+	transition: text-decoration-color 0.25s ease;
 }
 
 .link:hover,
 .link:focus-visible {
-	background-size: 100% 100%;
-	color: var(--paper);
+	text-decoration-color: currentColor;
 }
 
-.button {
+/* A key cap, for buttons and links alike. */
+.key {
 	display: inline-flex;
 	align-items: center;
-	min-height: 48px;
-	padding: 0 1.15em;
-	font-size: 1rem;
-	font-weight: 500;
-	color: var(--button-text, var(--paper));
-	background: var(--button, var(--ink));
-	box-shadow: inset 0 0 0 2px var(--button, var(--ink));
-	transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--out);
+	justify-content: center;
+	gap: 0.6em;
+	min-width: 28px;
+	min-height: 28px;
+	margin: 0;
+	padding: 0 9px;
+	font: 500 12px / 1 var(--mono);
+	white-space: nowrap;
+	color: var(--ink);
+	background: rgb(20 20 23 / 0.9);
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	cursor: pointer;
+	transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--out);
 }
 
-.button:hover,
-.button:focus-visible {
-	color: var(--button, var(--ink));
-	background: transparent;
+.key:hover {
+	background: #232328;
+	border-color: rgb(255 255 255 / 0.28);
 }
 
-.button:active {
-	transform: scale(0.97);
+.key:active {
+	transform: translateY(1px);
+}
+
+.key svg {
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.rule {
+	height: 1px;
+	margin: 0;
+	background: var(--line);
+	border: 0;
+}
+
+/* A slow light passing over small text. */
+@keyframes sweep {
+	from {
+		background-position: 100% 0;
+	}
+
+	50%,
+	to {
+		background-position: 0% 0;
+	}
+}
+
+[data-motion="on"] .sweep {
+	color: transparent;
+	background: linear-gradient(100deg, var(--faint) 40%, var(--ink) 50%, var(--faint) 60%) 100% 0 / 300% 100%;
+	background-clip: text;
+	-webkit-background-clip: text;
+	animation: sweep 9s ease-in-out infinite;
+}
+
+@media (forced-colors: active) {
+	[data-motion="on"] .sweep {
+		color: CanvasText;
+		background: none;
+	}
+}
+
+/* For screen readers only. */
+.unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .skip {
@@ -145,8 +288,10 @@ img {
 	left: 8px;
 	z-index: 100;
 	padding: 12px 16px;
-	color: var(--paper);
+	font-weight: 600;
+	color: var(--bg);
 	background: var(--ink);
+	border-radius: var(--radius);
 	transform: translateY(-200%);
 }
 
@@ -154,11 +299,35 @@ img {
 	transform: none;
 }
 
-/* Blocks rise once. Without motion they are simply there. */
+/* Text that scrolls fades out before it gets to the corners of the HUD, and in
+   again on the other side. What is behind it stays as it is. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		[data-field="on"] :is([data-edge], .take[data-loose] .words > *) {
+			animation: edge linear both;
+			animation-timeline: view(block calc(var(--edge) + 28px) calc(var(--edge) + 40px));
+		}
+	}
+}
+
+@keyframes edge {
+	entry 0%,
+	exit 100% {
+		opacity: 0;
+	}
+
+	entry 100%,
+	exit 0% {
+		opacity: 1;
+	}
+}
+
+/* Blocks come up once, slowly. Without motion they are simply there, and the
+   boot script in Base.astro turns motion off if the scripts never arrive. */
 [data-motion="on"] [data-reveal] {
 	opacity: 0;
-	transform: translateY(32px);
-	transition: opacity 0.7s ease, transform 0.9s var(--out);
+	transform: translateY(20px);
+	transition: opacity 1.3s ease-in-out, transform 1.7s var(--out);
 	transition-delay: var(--delay, 0ms);
 }
 
@@ -167,38 +336,16 @@ img {
 	transform: none;
 }
 
-/* Page change: the next page is pulled up over this one. */
-@keyframes page-out {
-	to {
-		transform: translateY(-12vh);
-		filter: brightness(0.75);
-	}
-}
-
-@keyframes page-in {
-	from {
-		clip-path: inset(100% 0 0 0);
-	}
-	to {
-		clip-path: inset(0);
-	}
-}
-
-::view-transition-old(root) {
-	animation: page-out 0.7s var(--in-out) both;
-}
-
-::view-transition-new(root) {
-	animation: page-in 0.7s var(--in-out) both;
-	mix-blend-mode: normal;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
-	*::after {
+	*::after,
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
 		animation-duration: 0.01ms !important;
 		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		transition-delay: 0s !important;
 	}

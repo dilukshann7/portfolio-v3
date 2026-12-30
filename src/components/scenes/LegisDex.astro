@@ -51,8 +51,10 @@ const questions = [
 		width: 46em;
 		height: 62em;
 		overflow: hidden;
-		color: #10163a;
-		background: #fff;
+		color: #a9a9b0;
+		background: #161619;
+		border-radius: 2em;
+		box-shadow: var(--rim);
 	}
 
 	/* The title is 25em tall and each clause 16em. */
@@ -70,6 +72,7 @@ const questions = [
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: -0.04em;
+		color: #d5d5da;
 	}
 
 	li {
@@ -96,9 +99,18 @@ const questions = [
 		font-weight: 600;
 	}
 
+	li b {
+		color: #d5d5da;
+	}
+
+	/* The light falls on the clause the answer came from. */
+	li.is-cited,
+	li.is-cited b {
+		color: var(--night);
+	}
+
 	li.is-cited {
-		color: #fff;
-		background: #10163a;
+		background: #dcdce1;
 	}
 
 	.wire {
@@ -106,8 +118,8 @@ const questions = [
 		top: 37.75em;
 		left: 51em;
 		width: 6em;
-		height: 0.5em;
-		background: #10163a;
+		height: 0.4em;
+		background: #dcdce1;
 	}
 
 	.asks {
@@ -123,17 +135,19 @@ const questions = [
 		padding: 0.55em 0.75em 0.6em;
 		font-size: 2.25em;
 		text-align: left;
-		box-shadow: inset 0 0 0 0.09em rgb(255 255 255 / 0.55);
+		background: #161619;
+		border-radius: 0.6em;
+		box-shadow: inset 0 0 0 0.06em rgb(255 255 255 / 0.16);
 		transition: color 0.25s ease, background 0.25s ease;
 	}
 
 	.asks button:hover {
-		background: rgb(255 255 255 / 0.16);
+		background: #2a2a2e;
 	}
 
 	.asks button[aria-pressed="true"] {
-		color: #10163a;
-		background: #fff;
+		color: var(--night);
+		background: #dcdce1;
 		box-shadow: none;
 	}
 
@@ -149,7 +163,9 @@ const questions = [
 		line-height: 1.1;
 		letter-spacing: -0.025em;
 		color: #fff;
-		background: #10163a;
+		background: var(--night);
+		border-radius: 0.6em;
+		box-shadow: inset 0 0 0 0.04em rgb(255 255 255 / 0.16);
 	}
 
 	.answer b {
@@ -160,15 +176,20 @@ const questions = [
 	}
 
 	@container (max-width: 480px) {
+		/* Room for three buttons a finger can hit. */
+		:global(.scene .board:has(.legis)) {
+			aspect-ratio: 5 / 6;
+		}
+
 		.legis {
-			--band: 8;
+			--band: 6.5;
 		}
 
 		.sheet {
 			top: 0;
 			left: 4em;
 			width: 50.8em;
-			height: 24em;
+			height: 22.5em;
 		}
 
 		.roll {
@@ -176,14 +197,14 @@ const questions = [
 		}
 
 		.wire {
-			top: 22em;
+			top: 20.5em;
 			left: 10em;
-			width: 0.5em;
-			height: 6em;
+			width: 0.4em;
+			height: 5.2em;
 		}
 
 		.answer {
-			top: 8.75em;
+			top: 8em;
 			left: 1.25em;
 			width: 15.9em;
 			min-height: 0;
@@ -202,6 +223,7 @@ const questions = [
 		}
 
 		.asks button {
+			min-height: 40px;
 			padding: 0.32em 0.7em 0.38em;
 			font-size: 2.5em;
 		}

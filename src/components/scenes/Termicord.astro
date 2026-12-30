@@ -40,36 +40,37 @@ const files = [
 	.logo {
 		grid-column: 1 / -1;
 		margin-left: -0.04em;
-		font-size: 15.8em;
-		font-weight: 700;
-		line-height: 0.9;
+		font-size: 6em;
+		font-weight: 600;
+		line-height: 1;
 		letter-spacing: -0.045em;
-		color: #b58cff;
 	}
 
 	.fields {
 		display: grid;
 		align-content: start;
 		gap: 1.6em;
-		padding-top: 3.4em;
+		padding-top: 4.4em;
 	}
 
 	.fields p {
 		padding: 0.5em 0.7em 0.6em;
 		font-size: 2.2em;
-		box-shadow: inset 0 0 0 0.1em #7f5bd0;
+		background: rgb(12 12 13 / 0.55);
+		border-radius: 0.5em;
+		box-shadow: inset 0 0 0 0.06em rgb(255 255 255 / 0.24);
 	}
 
 	.fields span {
 		display: inline-block;
 		width: 5.4em;
-		color: #b58cff;
+		color: #a3a3aa;
 	}
 
 	ol {
 		align-self: start;
-		height: 28em;
-		margin-top: 3.4em;
+		height: 36em;
+		margin-top: 4.4em;
 		overflow: hidden;
 		mask: linear-gradient(transparent, #000 30%);
 		display: flex;
@@ -82,19 +83,22 @@ const files = [
 		font-size: 2.2em;
 		line-height: 1.65;
 		white-space: nowrap;
+		color: #cfcfd4;
 	}
 
 	li span {
 		display: inline-block;
 		width: 5em;
-		color: #7df0c0;
+		color: #fff;
+		font-weight: 600;
 	}
 
 	li[data-state="skipped"] {
-		color: #a48bd6;
+		color: #85858c;
 	}
 
 	li[data-state="skipped"] span {
+		font-weight: 400;
 		color: inherit;
 	}
 
@@ -103,9 +107,14 @@ const files = [
 		inset: auto 0 0;
 		padding: 0.55em 2.6em 0.65em;
 		font-size: 1.9em;
-		color: #2b1459;
-		background: #b58cff;
+		color: #a3a3aa;
+		background: #1b1b1e;
 		word-spacing: 0.1em;
+	}
+
+	.keys b {
+		font-weight: 600;
+		color: var(--snow);
 	}
 
 	.keys b + b,
@@ -120,7 +129,7 @@ const files = [
 		}
 
 		.logo {
-			font-size: 9.2em;
+			font-size: 6em;
 		}
 
 		.fields {
@@ -128,8 +137,8 @@ const files = [
 		}
 
 		ol {
-			height: 34em;
-			margin-top: 1em;
+			height: 37em;
+			margin-top: 1.4em;
 		}
 
 		li {

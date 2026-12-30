@@ -1,33 +1,12 @@
 ---
-import Cite from "../components/Cite.astro";
-import Hero from "../components/Hero.astro";
-import ProjectTile from "../components/ProjectTile.astro";
-import { certifications } from "../data/certifications";
-import { alsoBuilt, moreProjects, projects } from "../data/projects";
+import Closing from "../components/home/Closing.astro";
+import First from "../components/home/First.astro";
+import Flight from "../components/home/Flight.astro";
+import Services from "../components/home/Services.astro";
+import Tools from "../components/home/Tools.astro";
+import SideProjects from "../components/SideProjects.astro";
+import { projects } from "../data/projects";
 import Base from "../layouts/Base.astro";
-
-const help = [
-	{
-		title: "AI products that show their work",
-		text: "Retrieval, citations and guardrails, so people can trust an answer or go and check it.",
-		refs: [1, 2, 5],
-	},
-	{
-		title: "3D and interactive websites",
-		text: "Product viewers, configurators and scroll-driven pages that explain something a photo can’t.",
-		refs: [3],
-	},
-	{
-		title: "Desktop and developer tools",
-		text: "Windows apps in Rust or Electron, terminal tools and browser extensions.",
-		refs: [2, 4, 6, 7],
-	},
-	{
-		title: "Web apps, end to end",
-		text: "User flows, interface, database, payments and admin screens, handled by one person.",
-		refs: [1, 8],
-	},
-];
 
 const seoDescription = "Dilukshan Niranjan is a full-stack developer and AI engineer in Colombo, Sri Lanka, building AI products, 3D websites and desktop apps. See the work and check the sources.";
 const structuredData = {
@@ -83,185 +62,14 @@ const structuredData = {
 	imageAlt="LegisDex, an AI contract workspace built by Dilukshan Niranjan"
 	structuredData={structuredData}
 >
-	<Hero />
-
-	<section class="work" id="work" aria-labelledby="work-title">
-		<h2 class="title" id="work-title" data-reveal>More work</h2>
-		<ul class="grid">
-			{moreProjects.map((project) => (
-				<li data-reveal><ProjectTile project={project} /></li>
-			))}
-		</ul>
-		<p class="also" data-reveal>
-			Also built: {alsoBuilt.map((item, index) => (
-				<Fragment><a class="link" href={item.href} target="_blank" rel="noreferrer">{item.name}</a>, {item.note}{index < alsoBuilt.length - 1 ? "; " : "."}</Fragment>
-			))}
-		</p>
-	</section>
-
-	<section class="help" id="expertise" aria-labelledby="help-title">
-		<h2 class="title" id="help-title" data-reveal>What I can help with</h2>
-		<ul>
-			{help.map(({ title, text, refs }) => (
-				<li data-reveal>
-					<h3>{title}<Cite refs={refs} /></h3>
-					<p>{text}</p>
-				</li>
-			))}
-		</ul>
-	</section>
-
-	<section class="certs" id="certifications" aria-labelledby="certs-title">
-		<div class="certs-head" data-reveal>
-			<h2 class="title" id="certs-title">Certificates</h2>
-			<p><a class="link" href="/certifications/">See skills and credential IDs</a></p>
-		</div>
-		<ol start={projects.length + 1}>
-			{certifications.map((certification, index) => (
-				<li data-reveal>
-					<a href={certification.verificationUrl} target="_blank" rel="noreferrer">
-						<span class="number">{projects.length + 1 + index}</span>
-						<span class="cert">{certification.title}</span>
-						<span class="issuer">{certification.issuer}, {certification.issued}</span>
-						<span class="verify">Verify</span>
-					</a>
-				</li>
-			))}
-		</ol>
-	</section>
+	<First />
+	<div data-flight><Flight /></div>
+	<Services />
+	<Tools />
+	<SideProjects />
+	<Closing />
 </Base>
 
-<style>
-	section {
-		padding: var(--section) var(--pad) 0;
-	}
-
-	.number {
-		font-family: var(--mono);
-		font-size: 13px;
-	}
-
-	.work {
-		outline: none;
-		scroll-margin-top: 0;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(12, 1fr);
-		gap: clamp(44px, 5vw, 88px) var(--gap);
-		margin-top: clamp(36px, 4.5vw, 76px);
-	}
-
-	.grid li:nth-child(4n + 1),
-	.grid li:nth-child(4n) {
-		grid-column: span 7;
-	}
-
-	.grid li:nth-child(4n + 2),
-	.grid li:nth-child(4n + 3) {
-		grid-column: span 5;
-	}
-
-	.also {
-		max-width: 36em;
-		margin-top: clamp(56px, 6vw, 100px);
-		font-size: var(--text-lg);
-		line-height: 1.4;
-		letter-spacing: -0.01em;
-	}
-
-	.help ul {
-		margin-top: clamp(36px, 4.5vw, 76px);
-		border-top: 2px solid var(--ink);
-	}
-
-	.help li {
-		display: grid;
-		grid-template-columns: 7fr 5fr;
-		gap: 12px var(--gap);
-		align-items: baseline;
-		padding: clamp(20px, 2.2vw, 36px) 0;
-		border-bottom: 1px solid var(--line);
-	}
-
-	.help h3 {
-		font-size: clamp(26px, 2.9vw, 52px);
-		line-height: 1.08;
-	}
-
-	.help p {
-		max-width: 32em;
-	}
-
-	.certs {
-		padding-bottom: var(--section);
-	}
-
-	.certs-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 16px 40px;
-	}
-
-	.certs ol {
-		margin-top: clamp(36px, 4.5vw, 76px);
-		border-top: 2px solid var(--ink);
-	}
-
-	.certs li a {
-		display: grid;
-		grid-template-columns: 3em 7fr 4fr auto;
-		gap: 4px var(--gap);
-		align-items: baseline;
-		padding: 15px 0;
-		border-bottom: 1px solid var(--line);
-		background: linear-gradient(var(--ink), var(--ink)) 0 0 / 0% 100% no-repeat;
-		transition: background-size 0.5s var(--out), padding 0.5s var(--out), color 0.2s ease;
-	}
-
-	.certs li a:hover,
-	.certs li a:focus-visible {
-		color: var(--paper);
-		padding-inline: 12px;
-		background-size: 100% 100%;
-	}
-
-	.cert {
-		font-weight: 500;
-	}
-
-	.issuer {
-		color: var(--soft);
-	}
-
-	a:hover .issuer {
-		color: inherit;
-	}
-
-	.verify {
-		text-decoration: underline;
-		text-underline-offset: 4px;
-	}
-
-	@media (max-width: 800px) {
-		.grid li:nth-child(n) {
-			grid-column: 1 / -1;
-		}
-
-		.help li {
-			grid-template-columns: 1fr;
-		}
-
-		.certs li a {
-			grid-template-columns: 2em 1fr auto;
-		}
-
-		.issuer {
-			grid-column: 2;
-			grid-row: 2;
-		}
-	}
-</style>
+<script>
+	import "../scripts/home";
+</script>

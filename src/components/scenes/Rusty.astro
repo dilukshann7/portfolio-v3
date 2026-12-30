@@ -63,8 +63,9 @@ const size = "4.2 GB";
 		padding: 0.4em 0.9em 0.5em;
 		font-size: 2.5em;
 		font-weight: 500;
-		color: #ff8147;
-		background: #200f05;
+		color: var(--night);
+		background: #dcdce1;
+		border-radius: 0.5em;
 	}
 
 	@container (max-width: 480px) {
@@ -94,7 +95,8 @@ const size = "4.2 GB";
 
 		button {
 			right: 1.4em;
-			bottom: 1.3em;
+			bottom: 1em;
+			min-height: 40px;
 		}
 	}
 </style>
@@ -142,7 +144,7 @@ const size = "4.2 GB";
 			let sum = 0;
 			for (let i = 0; i < total; i++) {
 				sum += done[i];
-				context.fillStyle = done[i] ? "#200f05" : "rgb(32 15 5 / 0.16)";
+				context.fillStyle = done[i] ? "#8f8f96" : "rgb(255 255 255 / 0.09)";
 				context.fillRect((i % columns) * w, Math.floor(i / columns) * h, w - gap, h - gap);
 			}
 			context.fillStyle = "#fff";

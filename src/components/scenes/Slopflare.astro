@@ -44,8 +44,11 @@ const sites = [
 		height: 62em;
 		display: grid;
 		grid-template: 6em 1fr / 25em 1fr;
-		color: #dff7e2;
-		background: #0c2413;
+		color: var(--snow);
+		background: var(--night);
+		border-radius: 2em;
+		overflow: hidden;
+		box-shadow: var(--rim);
 	}
 
 	.bar {
@@ -54,7 +57,7 @@ const sites = [
 		align-items: center;
 		justify-content: space-between;
 		padding: 0 2.4em;
-		border-bottom: 0.2em solid #1f4529;
+		border-bottom: 0.2em solid #262629;
 	}
 
 	.bar b {
@@ -95,7 +98,8 @@ const sites = [
 		padding: 0.55em 0.7em 0.6em;
 		font-size: 2em;
 		text-align: left;
-		color: #a5cfad;
+		border-radius: 0.5em;
+		color: #a3a3aa;
 		transition: color 0.2s ease, background 0.2s ease;
 	}
 
@@ -104,8 +108,8 @@ const sites = [
 	}
 
 	.sites button[aria-pressed="true"] {
-		color: #0c2413;
-		background: #93dfa0;
+		color: var(--night);
+		background: #dcdce1;
 	}
 
 	.main {
@@ -115,7 +119,7 @@ const sites = [
 	.label,
 	dt {
 		font-size: 1.8em;
-		color: #a5cfad;
+		color: #a3a3aa;
 	}
 
 	.total {
@@ -136,7 +140,8 @@ const sites = [
 	.chart i {
 		flex: 1;
 		height: 100%;
-		background: #93dfa0;
+		background: #97979e;
+		border-radius: 0.3em 0.3em 0 0;
 		transform: scaleY(var(--h));
 		transform-origin: bottom;
 		transition: transform 0.7s var(--out) calc(var(--i) * 12ms);
@@ -170,8 +175,10 @@ const sites = [
 		}
 
 		.sites button {
+			min-height: 40px;
 			padding: 0.65em 0 0.7em;
 			text-align: center;
+			border-radius: 0;
 		}
 
 		.sites button:nth-child(4) {
@@ -188,7 +195,7 @@ const sites = [
 		}
 
 		.chart {
-			height: 17em;
+			height: 15em;
 			gap: 0.4em;
 		}
 	}

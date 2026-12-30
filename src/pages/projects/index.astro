@@ -1,6 +1,9 @@
 ---
-import ProjectTile from "../../components/ProjectTile.astro";
-import { alsoBuilt, projects } from "../../data/projects";
+import PageHead from "../../components/PageHead.astro";
+import SideProjects from "../../components/SideProjects.astro";
+import Take from "../../components/Take.astro";
+import { projects } from "../../data/projects";
+import { shots } from "../../data/shots";
 import Base from "../../layouts/Base.astro";
 
 const seoDescription = "All projects by Dilukshan Niranjan: AI products, a 3D product viewer, desktop apps in Rust and Electron, and web apps, with case studies, stacks and live links.";
@@ -48,65 +51,110 @@ const structuredData = {
 	imageAlt="A selection of software projects by Dilukshan Niranjan"
 	structuredData={structuredData}
 >
-	<h1>Work</h1>
-	<ol>
-		{projects.map((project) => (
-			<li><ProjectTile project={project} dated /></li>
-		))}
-	</ol>
-	<section aria-labelledby="also">
-		<h2 id="also">Also built</h2>
-		<ul>
-			{alsoBuilt.map((item) => <li><a class="link" href={item.href} target="_blank" rel="noreferrer">{item.name}</a> <span>{item.note}</span></li>)}
-		</ul>
-	</section>
+	<PageHead title="Work" text="Eight projects with a case study each. Every picture is a sketch of the product, drawn in code.">
+		<nav class="index" aria-label="Projects on this page">
+			<ol>
+				{projects.map(({ slug, name, year }) => (
+					<li data-edge><a href={`#${slug}`}>{name}<span class="mono">{year}</span></a></li>
+				))}
+			</ol>
+		</nav>
+	</PageHead>
+
+	{projects.map(({ slug, name, description, year, status }) => (
+		<Take id={slug} draw={slug} tall={shots[slug].tall}>
+			<p class="mono">{year} · {status.toLowerCase()}</p>
+			<h2 class:list={{ long: name.length > 18 }}>{name}</h2>
+			<p class="about">{description}</p>
+			<a class="open" href={`/projects/${slug}/`}>Read the case study<span class="unseen">: {name}</span></a>
+		</Take>
+	))}
+
+	<SideProjects />
 </Base>
 
 <style>
-	h1 {
-		padding: clamp(110px, 12vw, 200px) var(--pad) clamp(28px, 3vw, 52px);
-		font-size: clamp(72px, 17vw, 300px);
-		letter-spacing: -0.055em;
-		line-height: 0.82;
-		margin-left: -0.05em;
+	.index {
+		width: min(100%, 620px);
+		margin: clamp(28px, 6svh, 64px) auto 0;
 	}
 
 	ol {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: clamp(40px, 4.4vw, 80px) var(--gap);
-		margin: 0 var(--pad);
+		grid-template-rows: repeat(4, auto);
+		grid-auto-flow: column;
+		gap: 0 clamp(24px, 5vw, 64px);
 	}
 
-	section {
-		display: grid;
-		grid-template-columns: 5fr 7fr;
-		gap: 24px var(--gap);
-		padding: clamp(64px, 8vw, 140px) var(--pad) var(--section);
+	.index a {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 0;
+		line-height: 1.35;
+		text-align: left;
+		color: var(--soft);
+		transition: color 0.3s ease;
 	}
 
-	section h2 {
-		font-size: clamp(30px, 3.6vw, 64px);
+	.index a:hover,
+	.index a:focus-visible {
+		color: var(--ink);
 	}
 
-	section ul {
-		display: grid;
-		gap: 0.5em;
-		font-size: var(--text-lg);
-		letter-spacing: -0.01em;
+	h2 {
+		margin-top: 10px;
+		font-size: clamp(38px, 4.2vw, 68px);
+		letter-spacing: -0.035em;
+		line-height: 1;
 	}
 
-	section li span {
+	h2.long {
+		font-size: clamp(32px, 3.6vw, 58px);
+	}
+
+	.about {
+		max-width: 32em;
+		margin: 14px auto 0;
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.5;
 		color: var(--soft);
 	}
 
-	@media (max-width: 800px) {
-		ol {
-			grid-template-columns: 1fr;
+	/* The line under it draws itself when you reach for it. */
+	.open {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		margin-top: 6px;
+		font-weight: 600;
+		background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.85em) / 100% 1px no-repeat;
+		transition: background-size 0.6s var(--out);
+	}
+
+	@media (hover: hover) {
+		.open:not(:hover, :focus-visible) {
+			background-size: 0 1px;
+		}
+	}
+
+	@media (max-height: 520px), (max-width: 380px) {
+		h2,
+		h2.long {
+			font-size: 34px;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.index .mono {
+			display: none;
 		}
 
-		section {
-			grid-template-columns: 1fr;
+		.index a {
+			padding: 11px 0;
+			font-size: 16px;
 		}
 	}
 </style>

@@ -10,7 +10,7 @@
 			<path d="M16 66H8v34h8M84 66h8v34h-8" fill="none" stroke="currentColor" stroke-width="5" />
 			<path d="M27 68h46v32H27z" fill="var(--pocket)" />
 			<path d="M27 76h46" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3" />
-			<path class="star" d="m50 79 2.6 5.6 6.1.7-4.5 4.2 1.2 6L50 92.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" fill="#ff3d6e" />
+			<path class="star" d="m50 79 2.6 5.6 6.1.7-4.5 4.2 1.2 6L50 92.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" fill="#fff" />
 		</symbol>
 	</svg>
 	<div class="card mine">
@@ -23,7 +23,7 @@
 	</div>
 	<div class="ask">
 		<p>What’s sewn on the front pocket?</p>
-		<button type="button" data-equista-answer aria-pressed="false">A red star</button>
+		<button type="button" data-equista-answer aria-pressed="false">A white star</button>
 	</div>
 </div>
 
@@ -45,6 +45,8 @@
 		width: 43.5em;
 		height: 37em;
 		overflow: hidden;
+		border-radius: 2.4em;
+		box-shadow: var(--rim);
 	}
 
 	.card p {
@@ -65,17 +67,17 @@
 	}
 
 	.mine {
-		--pocket: #ffd9ec;
+		--pocket: #56565c;
 		left: 5em;
-		color: #1b1233;
-		background: #fff;
+		color: #161617;
+		background: #97979e;
 	}
 
 	.found {
-		--pocket: #4a3b80;
+		--pocket: #3a3a3e;
 		right: 5em;
-		color: #b7a6ff;
-		background: #1b1233;
+		color: #a3a3aa;
+		background: var(--night);
 	}
 
 	.found svg {
@@ -91,7 +93,9 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0 2.4em;
-		background: #fff;
+		background: var(--night);
+		border-radius: 2.4em;
+		box-shadow: var(--rim);
 	}
 
 	.ask p {
@@ -104,8 +108,9 @@
 		padding: 0.5em 0.8em 0.6em;
 		font-size: 2.6em;
 		font-weight: 500;
-		color: #fff;
-		background: #1b1233;
+		color: var(--night);
+		background: #dcdce1;
+		border-radius: 0.5em;
 		transition: background 0.3s ease, transform 0.4s var(--out);
 	}
 
@@ -119,7 +124,8 @@
 	}
 
 	.is-proved .ask button {
-		background: #d61f55;
+		color: #fff;
+		background: #4a4a50;
 	}
 
 	@container (max-width: 480px) {
@@ -150,6 +156,10 @@
 			align-items: start;
 			justify-content: center;
 			gap: 1.4em;
+		}
+
+		.ask button {
+			min-height: 40px;
 		}
 	}
 </style>

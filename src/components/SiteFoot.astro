@@ -1,87 +1,82 @@
 ---
-const socials = [
-	{ label: "GitHub", href: "https://github.com/dilukshann7" },
-	{ label: "LinkedIn", href: "https://linkedin.com/in/dilukshann7" },
-	{ label: "X", href: "https://x.com/dilukshann7" },
-	{ label: "Behance", href: "https://www.behance.net/Dilukshan/services" },
-	{ label: "Instagram", href: "https://instagram.com/dilukshan.dev" },
-	{ label: "Pinterest", href: "https://www.pinterest.com/dilukshandev/" },
-];
+import { email, socials } from "../data/profile";
+import { stations } from "../data/stations";
 ---
 
-<footer class="foot" id="contact">
-	<h2>Have something to build? Tell me about it.</h2>
-	<a class="email" href="mailto:info@dilukshan.dev">info@dilukshan.dev</a>
+{/* The quiet end of a page. Home and Contact close with their own contact block instead. */}
+<footer data-foot>
 	<div class="row">
-		<p>Colombo, Sri Lanka. Available for freelance and contract work.</p>
-		<ul>
-			{socials.map(({ label, href }) => <li><a href={href} target="_blank" rel="noreferrer">{label}</a></li>)}
-		</ul>
+		<a class="link mail" data-edge href={`mailto:${email}`}>{email}</a>
+		<nav aria-label="Pages" data-edge>
+			<ul>{stations.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+		</nav>
+		<nav class="social" data-edge aria-label="Social profiles">
+			<ul>{socials.map(({ label, href }) => <li><a href={href} target="_blank" rel="noreferrer me">{label}</a></li>)}</ul>
+		</nav>
 	</div>
 </footer>
 
 <style>
-	.foot {
-		display: flex;
-		flex-direction: column;
-		gap: clamp(40px, 5vw, 88px);
-		padding: clamp(64px, 8vw, 140px) var(--pad) clamp(28px, 3vw, 48px);
-		color: var(--paper);
-		background: var(--ink);
-	}
-
-	h2 {
-		font-size: var(--text-lg);
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-	}
-
-	/* 18 characters, sized to run edge to edge. */
-	.email {
-		align-self: start;
-		font-size: calc((100vw - 2 * var(--pad)) / 7.72);
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: -0.045em;
-		white-space: nowrap;
-		background: linear-gradient(currentColor, currentColor) 0 100% / 0% 0.05em no-repeat;
-		transition: background-size 0.7s var(--out);
-	}
-
-	.email:hover,
-	.email:focus-visible {
-		background-size: 100% 0.05em;
+	/* The space below keeps the last line clear of the HUD. */
+	footer {
+		position: relative;
+		z-index: 1;
+		padding: 0 var(--pad) calc(var(--edge) + 84px);
 	}
 
 	.row {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 20px 48px;
+		align-items: baseline;
+		gap: 12px 40px;
+		padding-top: 28px;
+		border-top: 1px solid var(--line);
 	}
 
 	ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 clamp(16px, 2vw, 32px);
+		gap: 0 8px;
+		margin: 0 -8px;
+	}
+
+	.mail {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.social {
+		margin-left: auto;
 	}
 
 	li a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		margin: -10px 0;
+		padding: 0 8px;
+		font-size: 15px;
+		color: var(--soft);
+		transition: color 0.2s ease;
 	}
 
 	li a:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
+		color: var(--ink);
 	}
 
-	@media (max-width: 700px) {
-		li a {
-			margin: 0;
+	@media (max-width: 1020px) {
+		.row {
+			flex-direction: column;
+			align-items: center;
+			gap: 8px;
+		}
+
+		ul {
+			justify-content: center;
+		}
+
+		.social {
+			margin-left: 0;
 		}
 	}
 </style>

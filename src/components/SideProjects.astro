@@ -1,0 +1,96 @@
+---
+import { alsoBuilt } from "../data/projects";
+---
+
+<section class="side" aria-labelledby="side-title">
+	<div class="head"><h2 id="side-title" data-field-main data-field-text data-field-pace="1.2">Side projects</h2></div>
+	<ul>
+		{alsoBuilt.map(({ name, note, href }, index) => (
+			<li data-reveal style={`--delay:${index * 90}ms`}>
+				<a href={href} target="_blank" rel="noreferrer" data-edge>
+					<b>{name}</b>
+					<span>{note[0].toUpperCase() + note.slice(1)}</span>
+					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" /></svg>
+				</a>
+			</li>
+		))}
+	</ul>
+</section>
+
+<style>
+	.side {
+		display: grid;
+		justify-items: center;
+		gap: clamp(36px, 7svh, 72px);
+		padding: 34svh var(--edge) 26svh;
+	}
+
+	.head {
+		text-align: center;
+	}
+
+	ul {
+		width: min(100%, 40rem);
+	}
+
+	h2 {
+		font-size: clamp(48px, 6.4vw, 104px);
+		line-height: 0.98;
+		letter-spacing: -0.035em;
+	}
+
+	a {
+		display: grid;
+		grid-template-columns: 1fr 16px;
+		align-items: center;
+		gap: 4px 16px;
+		padding: 22px 0 24px;
+		line-height: 1.4;
+		border-top: 1px solid var(--line);
+	}
+
+	li:last-child a {
+		border-bottom: 1px solid var(--line);
+	}
+
+	b {
+		font-size: clamp(21px, 1.8vw, 26px);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	span {
+		grid-column: 1;
+		color: var(--soft);
+		transition: color 0.25s ease;
+	}
+
+	svg {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		width: 16px;
+		fill: none;
+		stroke: var(--faint);
+		stroke-width: 1.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: stroke 0.25s ease, transform 0.4s var(--out);
+	}
+
+	a:hover span,
+	a:focus-visible span {
+		color: var(--ink);
+	}
+
+	a:hover svg,
+	a:focus-visible svg {
+		stroke: var(--ink);
+		transform: translate(2px, -2px);
+	}
+
+	@media (max-width: 800px) {
+		h2 {
+			font-size: min(18vw, 88px);
+		}
+	}
+</style>
