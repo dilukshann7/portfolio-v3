@@ -11,7 +11,7 @@ const { title, text, note } = Astro.props;
 ---
 
 <header class="head">
-	<h1 class:list={{ long: title.length > 12 }} data-field-main data-field-text>{title}</h1>
+	<h1 class:list={{ long: title.length > 12, short: title.length < 4 }} data-field-main data-field-text>{title}</h1>
 	<div class="below">
 		{note && <p class="mono" data-scramble data-edge>{note}</p>}
 		<p class="text" data-edge>{text}</p>
@@ -41,6 +41,11 @@ const { title, text, note } = Astro.props;
 
 	.long {
 		font-size: clamp(36px, 12vw, 116px);
+	}
+
+	.short {
+		font-size: clamp(120px, 36vw, min(44svh, 100svh - 410px, 400px));
+		line-height: 0.95;
 	}
 
 	.below {

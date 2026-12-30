@@ -10,19 +10,21 @@ import SeoHead from "../components/SeoHead.astro";
 import SiteFoot from "../components/SiteFoot.astro";
 import "../styles/global.css";
 
-type Props = ComponentProps<typeof SeoHead> & {
+type Props = Omit<ComponentProps<typeof SeoHead>, "listed"> & {
 	/** The closing row. Off by default on Home and Contact, which end with their own contact block. */
 	foot?: boolean;
+	/** The page shown for an address that does not exist. It belongs to no station, and no search engine lists it. */
+	lost?: boolean;
 };
 
 const path = Astro.url.pathname;
-const { foot = !["/", "/contact/"].includes(path), ...seo } = Astro.props;
+const { lost = false, foot = !lost && !["/", "/contact/"].includes(path), ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none">
+<html lang="en" data-lost={lost ? "" : undefined} transition:animate="none">
 	<head>
-		<SeoHead {...seo} />
+		<SeoHead {...seo} listed={!lost} />
 		<Font cssVariable="--font-figtree" preload />
 		<Font cssVariable="--font-geist-mono" preload />
 		<ClientRouter />
@@ -67,7 +69,7 @@ const { foot = !["/", "/contact/"].includes(path), ...seo } = Astro.props;
 	<body>
 		<Field />
 		<a class="skip" href="#main">Skip to content</a>
-		<Hud />
+		<Hud lost={lost} />
 		{path === "/" && <Gate />}
 		<main id="main" tabindex="-1">
 			<slot />

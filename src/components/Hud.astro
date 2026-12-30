@@ -2,8 +2,14 @@
 import { roles, socials } from "../data/profile";
 import { stationIndex, stations } from "../data/stations";
 
+interface Props {
+	/** On the page for addresses that do not exist: at no station, with Home as the place to go on from. */
+	lost?: boolean;
+}
+
+const { lost = false } = Astro.props;
 const path = Astro.url.pathname;
-const at = stationIndex(path);
+const at = lost ? 0 : stationIndex(path);
 const here = stations[at].label.toLowerCase();
 const step = (by: number) => stations[(at + by + stations.length) % stations.length];
 
@@ -32,14 +38,14 @@ const icons: Record<string, string> = {
 					</li>
 				))}
 			</ul>
-			<p class="sweep">colombo<span data-clock></span> · <span data-station>{here}</span></p>
+			<p class="sweep">colombo<span data-clock></span> · <span data-station>{lost ? "lost" : here}</span></p>
 		</div>
 	</div>
 
 	<nav aria-label="Main" data-stations>
 		<a class="key" href="/" data-home hidden={path === "/"} aria-label="esc: go home">esc</a>
 		{stations.map(({ label, href }, index) => (
-			<a href={href} aria-current={index !== at ? undefined : href === path ? "page" : "true"}>{label}<i></i></a>
+			<a href={href} aria-current={lost || index !== at ? undefined : href === path ? "page" : "true"}>{label}<i></i></a>
 		))}
 	</nav>
 

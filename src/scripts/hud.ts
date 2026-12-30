@@ -12,24 +12,27 @@ const part = <T extends HTMLElement = HTMLElement>(name: string) => hud.querySel
 
 const links = [...hud.querySelectorAll<HTMLAnchorElement>("[data-stations] a:not([data-home])")];
 const step = (from: number, by: number) => stations[(from + by + stations.length) % stations.length];
-let at = stationIndex(location.pathname);
+/** The 404 page can sit at any address, so it says itself that it is one. */
+const isLost = () => root.dataset.lost !== undefined;
+let at = isLost() ? 0 : stationIndex(location.pathname);
+let shown = part("station").textContent;
 
 /* Which station. The HUD outlives the page, so this follows each navigation. */
 
-function tune(path: string) {
-	const index = stationIndex(path);
-	const changed = index !== at;
+function tune(path: string, lost = false) {
+	const index = lost ? 0 : stationIndex(path);
 	at = index;
 	links.forEach((link, i) => {
-		if (i !== index) link.removeAttribute("aria-current");
+		if (lost || i !== index) link.removeAttribute("aria-current");
 		else link.setAttribute("aria-current", path === stations[i].href ? "page" : "true");
 	});
 	part("home").hidden = path === "/";
 	const here = stations[index].label.toLowerCase();
 	part("here").textContent = here;
 	part<HTMLAnchorElement>("here").href = stations[index].href;
-	if (changed) void scramble(part("station"), here);
-	else part("station").textContent = here;
+	const name = lost ? "lost" : here;
+	if (name !== shown) void scramble(part("station"), name);
+	shown = name;
 	for (const [name, by, word] of [["prev", -1, "Previous"], ["next", 1, "Next"]] as const) {
 		const link = part<HTMLAnchorElement>(name);
 		const target = step(index, by);
@@ -44,7 +47,7 @@ document.addEventListener("astro:before-preparation", ({ from, to }) => {
 	sound.ping(at);
 	void field.then((cloud) => cloud?.kick());
 });
-document.addEventListener("astro:after-swap", () => tune(location.pathname));
+document.addEventListener("astro:after-swap", () => tune(location.pathname, isLost()));
 
 /* The gate's own script never came: the title it was holding back can form. */
 document.addEventListener("gate:gone", () => void field.then((cloud) => cloud?.follow(document.querySelector<HTMLElement>("main [data-field-main]"))));
@@ -118,6 +121,6 @@ const queueLook = () => (waiting ||= requestAnimationFrame(look));
 addEventListener("scroll", queueLook, { passive: true });
 addEventListener("resize", queueLook);
 document.addEventListener("astro:page-load", () => {
-	tune(location.pathname);
+	tune(location.pathname, isLost());
 	queueLook();
 });
