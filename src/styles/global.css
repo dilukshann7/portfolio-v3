@@ -52,41 +52,14 @@ body {
 	overflow-x: clip;
 }
 
-/* A thin pale line in the dark. Phones have one of their own that takes no room, and the narrowest have none to give. */
-@media (pointer: fine) {
-	::-webkit-scrollbar {
-		width: 12px;
-		height: 12px;
-		background: var(--bg);
-	}
-
-	::-webkit-scrollbar-thumb {
-		min-height: 56px;
-		border: 4px solid transparent;
-		border-radius: 99px;
-		background: rgb(165 165 195 / 0.38) padding-box;
-	}
-
-	::-webkit-scrollbar-thumb:hover {
-		border-width: 3px;
-		background-color: rgb(200 200 225 / 0.62);
-	}
-
-	::-webkit-scrollbar-thumb:active {
-		border-width: 3px;
-		background-color: var(--ink);
-	}
-
-	::-webkit-scrollbar-corner {
-		background: var(--bg);
-	}
+/* No scrollbar: the wheel, a finger and the keys all go from picture to picture. */
+html {
+	scrollbar-width: none;
 }
 
-@supports not selector(::-webkit-scrollbar) {
-	* {
-		scrollbar-width: thin;
-		scrollbar-color: #55555f var(--bg);
-	}
+/* For Safari before 18.2. */
+::-webkit-scrollbar {
+	display: none;
 }
 
 /* Above the particles, below the HUD. */
@@ -316,7 +289,7 @@ svg {
 		}
 	}
 
-	/* On a phone the keys at the bottom are higher, and reach into the lists: those show nothing there before it is well above them. */
+	/* On a phone the row at the bottom is as wide as the page, and its keys are higher: a list shows nothing there before it is well above them. */
 	@media (prefers-reduced-motion: no-preference) and (max-width: 720px) and (min-height: 521px) {
 		[data-field="on"] [data-edge]:not(.take[data-loose] .words *) {
 			animation-name: edge-low;

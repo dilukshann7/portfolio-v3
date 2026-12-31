@@ -57,7 +57,7 @@ function halt() {
 
 function step(now: number) {
 	if (goal === undefined) return;
-	// Somebody else has moved the page: a finger, the scrollbar, a link, or the last of a throw. That may have ended already.
+	// Somebody else has moved the page: a finger, a link, or the last of a throw. That may have ended already.
 	if (Math.abs(window.scrollY - put) > 3) {
 		halt();
 		return soon(130);
@@ -253,7 +253,7 @@ function settle(thrown = false) {
 	if (next < 1) return glide(next ? all.at(-1)!.to : all[0].from);
 	const [above, below] = [all[next - 1].to, all[next].from];
 	const way = (here - above) / (below - above);
-	// A little is enough for a finger to go on, but a slip is not. Whatever else has scrolled (the scrollbar, a search, the focus) stays near where it went.
+	// A little is enough for a finger to go on, but a slip is not. Whatever else has scrolled (a search, the focus) stays near where it went.
 	const enough = finger ? 0.12 : 0.5;
 	const to = way > (heading > 0 ? enough : 1 - enough) ? below : above;
 	// The page was still on its way to a stop: then this push means the one after. A slip doesn't, here either.

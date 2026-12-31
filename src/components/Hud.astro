@@ -50,9 +50,14 @@ const icons: Record<string, string> = {
 		))}
 	</nav>
 
+	<button class="sound" type="button" aria-pressed="false" data-sound hidden>
+		<svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5q2.5-7 5 0t5 0 5 0 5 0 5 0 5 0 5 0 5 0" vector-effect="non-scaling-stroke" /></svg>
+		sound <span data-sound-state aria-hidden="true">off</span>
+	</button>
+
+	{/* On a phone, where the menu above has no room. */}
 	<nav class="tune" aria-label="Previous and next page">
 		<a class="key" href={step(-1).href} data-prev aria-label={`Previous: ${step(-1).label}`}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" /></svg></a>
-		<span class="word" aria-hidden="true">tune</span>
 		<a class="here" href={stations[at].href} data-here>{here}</a>
 		<a class="key" href={step(1).href} data-next aria-label={`Next: ${step(1).label}`}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" /></svg></a>
 	</nav>
@@ -89,7 +94,8 @@ const icons: Record<string, string> = {
 		position: fixed;
 	}
 
-	a {
+	a,
+	button {
 		pointer-events: auto;
 	}
 
@@ -267,10 +273,61 @@ const icons: Record<string, string> = {
 		display: none !important;
 	}
 
+	.sound {
+		bottom: calc(var(--edge) - 8px);
+		left: calc(var(--edge) - 8px);
+		display: flex;
+		align-items: center;
+		min-height: 32px;
+		padding: 0 8px;
+		font: inherit;
+		letter-spacing: inherit;
+		color: #b9b9c0;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		transition: color 0.2s ease;
+	}
+
+	.sound:hover {
+		color: #fff;
+	}
+
+	.sound svg {
+		overflow: hidden;
+		width: 30px;
+		height: 10px;
+		margin-right: 9px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.1;
+	}
+
+	.sound path {
+		transform: scaleY(0.2);
+		transform-origin: 0 5px;
+		transition: transform 0.6s var(--out);
+	}
+
+	.sound[aria-pressed="true"] path {
+		transform: none;
+		animation: roll 1.6s linear infinite;
+	}
+
+	.sound span {
+		margin-left: 0.6em;
+	}
+
+	@keyframes roll {
+		to {
+			transform: translateX(-10px);
+		}
+	}
+
 	.tune {
 		right: var(--edge);
 		bottom: calc(var(--edge) - 6px);
-		display: flex;
+		display: none;
 		align-items: center;
 		gap: 14px;
 	}
@@ -279,25 +336,20 @@ const icons: Record<string, string> = {
 		padding: 0;
 	}
 
-	.word {
-		color: var(--soft);
-	}
-
 	.here {
-		display: none;
+		display: inline-flex;
 		align-items: center;
 		min-height: var(--keys);
+		color: #b9b9c0;
 	}
 
 	@media (max-width: 720px) {
-		[data-stations],
-		.word {
+		[data-stations] {
 			display: none;
 		}
 
-		.here {
-			display: inline-flex;
-			color: #b9b9c0;
+		.tune {
+			display: flex;
 		}
 	}
 
@@ -317,6 +369,10 @@ const icons: Record<string, string> = {
 			width: var(--keys);
 			height: var(--keys);
 			border-radius: 10px;
+		}
+
+		.sound {
+			min-height: 44px;
 		}
 	}
 

@@ -1,7 +1,8 @@
 import { field } from "./field";
 import { holdScroll, motionOn } from "./motion";
+import { sound } from "./sound";
 
-/* The opening, once a session: a word out of the dark, a button, then three
+/* The opening, once a session: a word out of the dark, two buttons, then three
    short lines said by the particles. Base.astro decides before first paint
    whether to show it. */
 
@@ -17,7 +18,7 @@ const DARK = 900;
 const HOLD = 1900;
 /** A slow machine may take this long over a line; then the film goes on. */
 const CEILING = 6500;
-/** A little above the middle, with room for the button below. */
+/** A little above the middle, with room for the buttons below. */
 const Y = 0.44;
 
 const root = document.documentElement;
@@ -85,10 +86,11 @@ async function open(gate: HTMLElement) {
 		});
 	}
 
-	async function enter() {
+	async function enter(withSound: boolean) {
 		if (entered || closed) return;
 		entered = true;
 		enteredAt = performance.now();
+		if (withSound) sound.start();
 		gate.dataset.step = "intro";
 		find("skip").focus({ preventScroll: true });
 		for (const line of LINES) {
@@ -101,14 +103,15 @@ async function open(gate: HTMLElement) {
 	}
 
 	/** Enters from the gate, and skips from the intro. */
-	const push = () => (entered ? close() : void enter());
+	const push = () => (entered ? close() : void enter(false));
 
 	behind.forEach((element) => (element.inert = true));
 	holdScroll(true);
 	scrollTo(0, 0);
 	gate.focus({ preventScroll: true });
 
-	find("enter").addEventListener("click", () => void enter(), { signal });
+	find("loud").addEventListener("click", () => void enter(true), { signal });
+	find("quiet").addEventListener("click", () => void enter(false), { signal });
 	find("skip").addEventListener("click", () => close(), { signal });
 
 	addEventListener(
@@ -155,7 +158,7 @@ async function open(gate: HTMLElement) {
 	// A graphics card that comes back has forgotten the line it was drawing.
 	document.querySelector("#field")?.addEventListener("webglcontextrestored", () => void say(find("line").textContent!), { signal });
 
-	// Only now does the button fade up: it answers from the first moment it is seen.
+	// Only now do the buttons fade up: they answer from the first moment they are seen.
 	const line = gate.querySelector<HTMLElement>(".mono")!;
 	// On a slow line it is coming up by itself already (Gate.astro), and goes on from there.
 	const up = Number(getComputedStyle(line).opacity);

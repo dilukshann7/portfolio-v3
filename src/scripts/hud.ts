@@ -5,6 +5,7 @@ import { comet } from "./comet";
 import { field } from "./field";
 import { motionOn } from "./motion";
 import { scramble } from "./scramble";
+import { sound } from "./sound";
 
 const root = document.documentElement;
 const hud = document.querySelector<HTMLElement>("[data-hud]")!;
@@ -49,6 +50,7 @@ function tune(path: string, lost = false) {
 document.addEventListener("astro:before-preparation", ({ from, to }) => {
 	if (from.pathname === to.pathname) return;
 	tune(to.pathname);
+	sound.ping(at);
 	void field.then((cloud) => cloud?.kick());
 });
 document.addEventListener("astro:after-swap", () => tune(location.pathname, isLost()));
@@ -98,6 +100,16 @@ setInterval(() => {
 	role = (role + 1) % roles.length;
 	void scramble(part("role"), roles[role]);
 }, 9000);
+
+/* Sound. */
+
+const showSound = () => {
+	part("sound").ariaPressed = String(sound.on);
+	part("sound-state").textContent = sound.on ? "on" : "off";
+};
+part("sound").hidden = !("AudioContext" in window);
+part("sound").addEventListener("click", sound.toggle);
+document.addEventListener("sound:change", showSound);
 
 /* The extra lines belong to the top of the page. */
 
