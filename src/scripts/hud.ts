@@ -1,10 +1,10 @@
 import { navigate } from "astro:transitions/client";
 import { roles } from "../data/profile";
 import { stationIndex, stations } from "../data/stations";
+import { comet } from "./comet";
 import { field } from "./field";
 import { motionOn } from "./motion";
 import { scramble } from "./scramble";
-import { sound } from "./sound";
 
 const root = document.documentElement;
 const hud = document.querySelector<HTMLElement>("[data-hud]")!;
@@ -16,6 +16,10 @@ const step = (from: number, by: number) => stations[(from + by + stations.length
 const isLost = () => root.dataset.lost !== undefined;
 let at = isLost() ? 0 : stationIndex(location.pathname);
 let shown = part("station").textContent;
+const light = comet(part<HTMLCanvasElement>("comet"));
+const markOf = (index: number, lost: boolean) => (lost ? undefined : links[index].querySelector("i")!);
+// On a slow line it is a while until the page is complete.
+light.to(markOf(at, isLost()));
 
 /* Which station. The HUD outlives the page, so this follows each navigation. */
 
@@ -27,6 +31,7 @@ function tune(path: string, lost = false) {
 		else link.setAttribute("aria-current", path === stations[i].href ? "page" : "true");
 	});
 	part("home").hidden = path === "/";
+	light.to(markOf(index, lost));
 	const here = stations[index].label.toLowerCase();
 	part("here").textContent = here;
 	part<HTMLAnchorElement>("here").href = stations[index].href;
@@ -44,7 +49,6 @@ function tune(path: string, lost = false) {
 document.addEventListener("astro:before-preparation", ({ from, to }) => {
 	if (from.pathname === to.pathname) return;
 	tune(to.pathname);
-	sound.ping(at);
 	void field.then((cloud) => cloud?.kick());
 });
 document.addEventListener("astro:after-swap", () => tune(location.pathname, isLost()));
@@ -94,16 +98,6 @@ setInterval(() => {
 	role = (role + 1) % roles.length;
 	void scramble(part("role"), roles[role]);
 }, 9000);
-
-/* Sound. */
-
-const showSound = () => {
-	part("sound").ariaPressed = String(sound.on);
-	part("sound-state").textContent = sound.on ? "on" : "off";
-};
-part("sound").hidden = !("AudioContext" in window);
-part("sound").addEventListener("click", sound.toggle);
-document.addEventListener("sound:change", showSound);
 
 /* The extra lines belong to the top of the page. */
 
