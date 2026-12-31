@@ -23,6 +23,8 @@ export interface Station {
 	form?: Form;
 	/** The size it had when its shape was read. */
 	size: [width: number, height: number];
+	/** One of its pictures didn't come. */
+	lacking?: boolean;
 }
 
 /** A place where the page may come to rest. */
@@ -40,6 +42,10 @@ export interface Spot {
 }
 
 const PARTS = "[data-field-text], [data-field-draw], [data-field-image]";
+/** How far down the name of the site and the menu reach into the page, in pixels. */
+const CORNERS = 48;
+/** How far a "p" reaches out of the box of its line. */
+const TAIL = 16;
 /** The least scrolling, in screens, between two pictures. The page glides from stop to stop, and most of that is for the change. */
 const WAY = 1.25;
 const smooth = (from: number, to: number, value: number) => {
@@ -94,6 +100,9 @@ export class Road {
 				const top = box.top + scroll;
 				const within = (at: number) => Math.min(end, Math.max(0, at));
 				station.stop = this.#fit(element, height).map((at) => within(at + scroll)) as Station["stop"];
+				// Where a title would come to rest cut off by the window, or among what stands in its corners, the page scrolls on until it is gone.
+				const [over, gone] = [top - station.stop[1], box.bottom + scroll + TAIL];
+				if (station.stop[1] - station.stop[0] > 4 && element.matches("[data-field-text]") && over < CORNERS && gone > station.stop[1] && gone - station.stop[1] < height * 0.35) station.stop[1] = within(gone);
 				const [from, to] = [within(station.stop[0] - height * 0.1), within(station.stop[1] + height * 0.1)];
 				station.hold = [from, to];
 				station.rest = [top - from, top - to];
@@ -107,7 +116,11 @@ export class Road {
 			const before = stations[index];
 			const short = WAY * height - (after.hold[0] - before.hold[1]);
 			if (short <= 0) return;
-			const spare = [before, after].map(({ hold: [from, to] }) => (to - from) * 0.45);
+			// But never the place where the page rests: a picture has to have arrived there.
+			const spare = [before.hold[1] - before.stop[1], after.stop[0] - after.hold[0]].map((room, side) => {
+				const [from, to] = [before, after][side].hold;
+				return Math.min((to - from) * 0.45, room);
+			});
 			const share = Math.min(1, short / (spare[0] + spare[1] || 1));
 			this.#move(before, 1, -spare[0] * share);
 			this.#move(after, 0, spare[1] * share);

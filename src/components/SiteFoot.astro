@@ -1,10 +1,17 @@
 ---
 import { email, socials } from "../data/profile";
 import { stations } from "../data/stations";
+
+interface Props {
+	/** A place of its own at the end of the page, where the grains let go of the last picture. Otherwise that is still standing there. */
+	apart?: boolean;
+}
+
+const { apart = false } = Astro.props;
 ---
 
 {/* The quiet end of a page. Home and Contact close with their own contact block instead. */}
-<footer data-foot>
+<footer data-foot data-field-main={apart ? "" : undefined}>
 	<div class="row">
 		<a class="link mail" data-edge href={`mailto:${email}`}>{email}</a>
 		<nav aria-label="Pages" data-edge>

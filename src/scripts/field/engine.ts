@@ -7,7 +7,7 @@ import { Flight } from "./flight";
 import { check, program, type GL } from "./gl";
 import { Road, type Station } from "./road";
 import { grainFragment, grainVertex, moveVertex, nothing as noColour } from "./shaders";
-import { elementShape, nothing, textShape, type Shape } from "./shape";
+import { complete, elementShape, fetchFor, nothing, textShape, type Shape } from "./shape";
 
 /** From everything a good laptop can show down to what an old phone can. */
 const LEVELS = [
@@ -53,10 +53,21 @@ type Held =
 	/** On its way to a picture further off, whatever the page shows meanwhile. `t` is how far it has come. */
 	| { kind: "leap"; from: Station; goal: Station; hereAt: [number, number]; nextAt: [number, number]; to: number; t: number; landed: boolean }
 	/** `at` is the station it was asked for at; scrolling on lets go of it. */
-	| { kind: "element"; form: Form; element: HTMLElement; at: number };
+	| { kind: "element"; form: Form; element: HTMLElement; wide: number; at: number };
 
 const idle = () =>
 	new Promise<void>((resolve) => ("requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 400 }) : setTimeout(resolve, 40)));
+
+/** Whether a picture has been read, and for the size it has now. */
+function fits({ form, frame, size }: Station) {
+	if (!form) return false;
+	const { width, height } = frame.getBoundingClientRect();
+	return Math.abs(size[0] - width) < 1 && Math.abs(size[1] - height) < 1;
+}
+
+/** Seconds until pictures that didn't come are asked for again, and how often. */
+const RETRY = 4;
+const TRIES = 5;
 
 /** Moves `from` towards `to`, by about two thirds every 1 / `rate` seconds. */
 const ease = (from: number, to: number, rate: number, dt: number) => from + (to - from) * (1 - Math.exp(-dt * rate));
@@ -82,6 +93,8 @@ export class Engine implements Field {
 	/** The page has been measured and what it shows first has been read. */
 	#ready = false;
 	#loading = false;
+	#retrying = 0;
+	#tries = 0;
 	/** Forms that are no longer needed once the swarm has left them. */
 	#old = new Set<Form>();
 	/** Without motion every picture has a small cloud of its own, so none has to wait for another. */
@@ -126,6 +139,9 @@ export class Engine implements Field {
 	};
 	#listeners = new AbortController();
 	#resizing = 0;
+	#reshaped = false;
+	/** Until then the page only moves because its window has changed. */
+	#steady = 0;
 	#sized = false;
 	#watch: ResizeObserver;
 
@@ -160,18 +176,23 @@ export class Engine implements Field {
 		document.documentElement.addEventListener("pointerleave", () => (this.#mouse.down = 0), { signal: this.#listeners.signal });
 		on("scroll", () => this.wake());
 		on("resize", () => this.#resized());
+		on("online", () => {
+			this.#tries = 0;
+			this.#retry(0);
+		});
 		document.addEventListener("visibilitychange", () => this.wake(), { signal: this.#listeners.signal });
 		// Late images and fonts move things about; the stops must follow.
 		this.#watch = new ResizeObserver(() => {
 			this.#measure();
+			this.#refit();
 			this.wake();
 		});
 		this.wake();
 	}
 
-	/** Where the page may come to rest. Empty while nothing moves by itself. */
+	/** Where the page may come to rest. Empty while nothing moves by itself, and from the moment a new page is there until its scripts are: the old one's stops lead nowhere. */
 	get stops() {
-		return this.#still ? [] : (this.#road?.stops ?? []);
+		return this.#still || !this.#road?.stations[0]?.element.isConnected ? [] : this.#road.stops;
 	}
 
 	get #still() {
@@ -203,9 +224,9 @@ export class Engine implements Field {
 				await this.#arrive();
 				return { held: { kind: "page" }, pace };
 			}
-			const { left, top } = element.getBoundingClientRect();
+			const { left, top, width: wide } = element.getBoundingClientRect();
 			const form = await this.#form(await elementShape(element, this.#budget), false, left, top);
-			return { held: { kind: "element", form, element, at: road?.at(window.scrollY).here ?? 0 }, pace };
+			return { held: { kind: "element", form, element, wide, at: road?.at(window.scrollY).here ?? 0 }, pace };
 		}));
 	}
 
@@ -259,6 +280,8 @@ export class Engine implements Field {
 		this.#target = null;
 		this.#watch.disconnect();
 		this.#watch.observe(document.body);
+		clearTimeout(this.#retrying);
+		this.#tries = 0;
 		// Loading a page is slow for reasons of its own. A verdict already reached stays.
 		Object.assign(this.#pace, { times: [], rest: Math.max(this.#pace.rest, 90) });
 		void this.#sampleStills();
@@ -275,7 +298,7 @@ export class Engine implements Field {
 	#clear() {
 		this.#road?.stations.forEach(({ form }) => form && this.#old.add(form));
 		this.#road = undefined;
-		this.#ready = false;
+		this.#ready = this.#loading = false;
 		this.#stills.forEach(({ cloud, form }) => {
 			cloud.free();
 			this.#gl.deleteBuffer(form.buffer);
@@ -286,6 +309,7 @@ export class Engine implements Field {
 	stop() {
 		cancelAnimationFrame(this.#frame);
 		clearTimeout(this.#resizing);
+		clearTimeout(this.#retrying);
 		this.#listeners.abort();
 		this.#watch.disconnect();
 		this.#main.free();
@@ -322,10 +346,12 @@ export class Engine implements Field {
 		station.size = [width, height];
 		const shape = await elementShape(element, this.#budget, frame);
 		const form = await this.#form(shape, !station.written, left, station.rest[0]);
-		// The visitor may have gone to another page meanwhile.
-		if (road !== this.#road) return void this.#old.add(form);
+		const now = frame.getBoundingClientRect();
+		// The visitor may have gone to another page meanwhile, or be changing the size of the window.
+		if (road !== this.#road || Math.abs(now.width - width) >= 1 || Math.abs(now.height - height) >= 1) return void this.#old.add(form);
 		if (station.form) this.#old.add(station.form);
 		station.form = form;
+		station.lacking = shape.lacking;
 	}
 
 	/** Waits until the pictures on either side of where the page is can be shown. */
@@ -335,26 +361,36 @@ export class Engine implements Field {
 		const { here, next, t } = road.at(window.scrollY);
 		for (const index of t > 0 ? [here, next] : [here]) {
 			const station = road.stations[index];
-			if (!station.form) await this.#read(station);
-			if (road !== this.#road) return;
+			while (!station.form) {
+				await this.#read(station);
+				if (road !== this.#road) return;
+			}
 		}
 		this.#ready = true;
 		void this.#load();
 	}
 
-	/** Reads every other picture ahead of time, the nearest first, whenever there is nothing else to do. */
+	/** Reads every other picture ahead of time, the nearest first, whenever there is nothing else to do. And again when its size has changed: until then the old one is shown. */
 	async #load() {
-		if (this.#loading || this.#still) return;
+		if (this.#loading || this.#still || !this.#ready) return;
 		this.#loading = true;
+		const road = this.#road!;
+		// By now the page shows its first picture, so nothing more urgent is on the line.
+		road.stations.forEach(({ element }) => fetchFor(element));
 		for (;;) {
 			await idle();
-			const road = this.#road;
-			if (!road || !this.#ready) break;
+			// The next page reads its own pictures, and doesn't wait for one of this page that never comes.
+			if (road !== this.#road) return;
 			const { here, t } = road.at(window.scrollY);
 			const at = here + t;
-			const left = road.stations.map((station, index) => ({ station, away: Math.abs(index - at - 0.1) })).filter(({ station }) => !station.form);
-			if (!left.length) break;
-			const [{ station, away }] = left.sort((a, b) => a.away - b.away);
+			const left = road.stations.map((station, index) => ({ station, away: Math.abs(index - at - 0.1) })).filter(({ station }) => !fits(station));
+			if (!left.length) {
+				if (road.stations.some(({ lacking }) => lacking)) this.#retry(RETRY);
+				break;
+			}
+			// Whatever still waits for a file lets the others go first.
+			const there = left.filter(({ station }) => complete(station.element));
+			const [{ station, away }] = (there.length ? there : left).sort((a, b) => a.away - b.away);
 			// While the page moves, only what is about to be seen is worth the time.
 			if (away > 0.95 && performance.now() - this.#moved < 250) {
 				await new Promise((resolve) => setTimeout(resolve, 120));
@@ -366,19 +402,39 @@ export class Engine implements Field {
 		this.#loading = false;
 	}
 
-	/** Lays out the road again, and has whatever changed its size read anew. */
+	/** Has the pictures that didn't come fetched again, after so many seconds. */
+	#retry(after: number) {
+		clearTimeout(this.#retrying);
+		if (this.#tries++ >= TRIES) return;
+		this.#retrying = window.setTimeout(() => {
+			const lacking = this.#road?.stations.filter((station) => station.lacking) ?? [];
+			for (const station of lacking) station.size = [0, 0];
+			if (!lacking.length) return;
+			if (this.#still) void this.#sampleStills(lacking);
+			else void this.#load();
+		}, after * 1000);
+	}
+
+	/** Lays out the road again. */
 	#measure() {
-		const road = this.#road;
-		if (!road) return;
 		this.#flight?.measure(this.#moment.depth, this.#moment.height);
-		road.measure(window.innerHeight);
-		if (this.#still || !this.#ready) return;
-		for (const station of road.stations) {
-			const { width, height } = station.frame.getBoundingClientRect();
-			if (!station.form || (Math.abs(station.size[0] - width) < 1 && Math.abs(station.size[1] - height) < 1)) continue;
-			// Shown until the new one is there; then the grains move over.
-			void this.#read(station).then(() => this.wake());
-		}
+		this.#road?.measure(window.innerHeight);
+	}
+
+	/** Has whatever changed its size read anew, once that is over: while somebody drags the edge of the window, no size lasts. */
+	#refit() {
+		clearTimeout(this.#resizing);
+		this.#resizing = window.setTimeout(() => {
+			this.#measure();
+			const reshaped = this.#reshaped;
+			this.#reshaped = false;
+			if (this.#still && reshaped) return this.enter();
+			void this.#load();
+			const held = this.#held;
+			if (held.kind !== "element" || !held.element.isConnected || Math.abs(held.element.getBoundingClientRect().width - held.wide) < 1) return;
+			this.#target = null;
+			void this.follow(held.element);
+		}, 160);
 	}
 
 	/** Where the grains belong at this moment. */
@@ -439,13 +495,22 @@ export class Engine implements Field {
 		return settled;
 	}
 
-	async #sampleStills() {
+	/** Without motion: draws the pictures of the page, or only these. */
+	async #sampleStills(stations = this.#road?.stations) {
 		const road = this.#road;
-		if (!this.#still || !road) return;
+		if (!this.#still || !road || !stations) return;
 		const count = this.#small ? 16000 : 36000;
-		for (const { element, frame } of road.stations) {
+		const left = [...stations];
+		let first = true;
+		while (left.length) {
+			// Whatever still waits for a file lets the others go first.
+			const [station] = left.splice(Math.max(0, left.findIndex(({ element }) => complete(element))), 1);
+			const { element, frame } = station;
 			const shape = await elementShape(element, count * 0.86, frame);
 			if (road !== this.#road) return;
+			station.lacking = shape.lacking;
+			if (first) left.forEach((one) => fetchFor(one.element));
+			first = false;
 			if (!shape.many || !element.isConnected) continue;
 			const points = await crowdSlowly(shape, count, this.#moment, { x: 0, y: 0, z: 0 });
 			if (road !== this.#road) return;
@@ -453,10 +518,15 @@ export class Engine implements Field {
 			const cloud = new Cloud(this.#gl, this.#seeds, count, form);
 			cloud.grain = shape.grain;
 			cloud.fill(points);
-			this.#stills.push({ element: frame, cloud, form });
+			// It may have been there already, without what was lacking.
+			const before = this.#stills.find((one) => one.element === frame);
+			before?.cloud.free();
+			if (before) this.#gl.deleteBuffer(before.form.buffer);
+			this.#stills = [...this.#stills.filter((one) => one !== before), { element: frame, cloud, form }];
 			this.wake();
 			await idle();
 		}
+		if (road.stations.some(({ lacking }) => lacking)) this.#retry(RETRY);
 	}
 
 	#camera() {
@@ -483,16 +553,12 @@ export class Engine implements Field {
 
 	#resized() {
 		const { clientWidth, clientHeight } = this.#canvas;
-		const wider = clientWidth !== this.#moment.width;
-		if (!wider && clientHeight === this.#moment.height) return;
+		if (clientWidth === this.#moment.width && clientHeight === this.#moment.height) return;
+		this.#reshaped = true;
+		this.#steady = performance.now() + 400;
 		this.#size();
 		this.wake();
-		clearTimeout(this.#resizing);
-		this.#resizing = window.setTimeout(() => {
-			this.#measure();
-			if (!this.#still || !wider) return;
-			this.enter();
-		}, 160);
+		this.#refit();
 	}
 
 	#point({ clientX, clientY }: PointerEvent, down: number) {
@@ -554,8 +620,8 @@ export class Engine implements Field {
 	#advance(dt: number, still: boolean, now: number) {
 		const moment = this.#moment;
 		const scroll = window.scrollY;
-		// In a leap the page is swapped for another part of itself; nothing passes by.
-		const travelled = this.#held.kind === "leap" ? 0 : scroll - this.#scroll;
+		// In a leap the page is swapped for another part of itself, and in a new window it is laid out anew; nothing passes by.
+		const travelled = this.#held.kind === "leap" || now < this.#steady ? 0 : scroll - this.#scroll;
 		this.#scroll = scroll;
 		if (travelled) this.#busy = this.#moved = now;
 		if (still) {
@@ -610,8 +676,10 @@ export class Engine implements Field {
 		}
 		if (held.kind === "element") {
 			const { here, t } = this.#road!.at(this.#scroll);
+			// A new window moves the page, not the visitor.
+			if (performance.now() < this.#steady) held.at = here;
 			// Scrolled on, or gone: back to the pictures of the page.
-			if (here !== held.at || t > 0.12 || !held.element.isConnected) void this.follow(this.#nearest?.element ?? null);
+			else if (here !== held.at || t > 0.12 || !held.element.isConnected) void this.follow(this.#nearest?.element ?? null);
 		}
 
 		// Carried off to another part of the page in one go, there is no way to follow.

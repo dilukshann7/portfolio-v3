@@ -52,32 +52,34 @@ body {
 	overflow-x: clip;
 }
 
-/* A thin pale line in the dark. */
-::-webkit-scrollbar {
-	width: 12px;
-	height: 12px;
-	background: var(--bg);
-}
+/* A thin pale line in the dark. Phones have one of their own that takes no room, and the narrowest have none to give. */
+@media (pointer: fine) {
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+		background: var(--bg);
+	}
 
-::-webkit-scrollbar-thumb {
-	min-height: 56px;
-	border: 4px solid transparent;
-	border-radius: 99px;
-	background: rgb(165 165 195 / 0.38) padding-box;
-}
+	::-webkit-scrollbar-thumb {
+		min-height: 56px;
+		border: 4px solid transparent;
+		border-radius: 99px;
+		background: rgb(165 165 195 / 0.38) padding-box;
+	}
 
-::-webkit-scrollbar-thumb:hover {
-	border-width: 3px;
-	background-color: rgb(200 200 225 / 0.62);
-}
+	::-webkit-scrollbar-thumb:hover {
+		border-width: 3px;
+		background-color: rgb(200 200 225 / 0.62);
+	}
 
-::-webkit-scrollbar-thumb:active {
-	border-width: 3px;
-	background-color: var(--ink);
-}
+	::-webkit-scrollbar-thumb:active {
+		border-width: 3px;
+		background-color: var(--ink);
+	}
 
-::-webkit-scrollbar-corner {
-	background: var(--bg);
+	::-webkit-scrollbar-corner {
+		background: var(--bg);
+	}
 }
 
 @supports not selector(::-webkit-scrollbar) {
@@ -104,6 +106,11 @@ main {
 	from {
 		opacity: 0;
 	}
+}
+
+/* Dark already, while the next page is on its way (motion.ts). */
+[data-leaving] :is(main, [data-foot]) {
+	pointer-events: none;
 }
 
 h1,
@@ -307,6 +314,26 @@ svg {
 			animation: edge linear both;
 			animation-timeline: view(block calc(var(--edge) + 28px) calc(var(--edge) + 40px));
 		}
+	}
+
+	/* On a phone the row at the bottom is as wide as the page, and its keys are higher: a list shows nothing there before it is well above them. */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 720px) and (min-height: 521px) {
+		[data-field="on"] [data-edge]:not(.take[data-loose] .words *) {
+			animation-name: edge-low;
+		}
+	}
+}
+
+@keyframes edge-low {
+	entry 0%,
+	entry 45%,
+	exit 100% {
+		opacity: 0;
+	}
+
+	entry 100%,
+	exit 0% {
+		opacity: 1;
 	}
 }
 

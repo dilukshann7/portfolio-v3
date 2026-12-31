@@ -12,8 +12,9 @@ const tools = [
 	{ name: "Zig", file: "zig" },
 	{ name: "Next.js", file: "nextjs" },
 	{ name: "PostgreSQL", file: "postgresql" },
-	{ name: "CF Workers", file: "workers" },
+	// Between two long names, so that these don't touch on a narrow phone.
 	{ name: "Svelte", file: "svelte" },
+	{ name: "CF Workers", file: "workers" },
 	{ name: "GSAP", file: "gsap" },
 	{ name: "Win32", file: "win32" },
 	{ name: "Astro", file: "astro" },
@@ -106,6 +107,17 @@ const tools = [
 		li {
 			width: 14.2%;
 			gap: 4px;
+		}
+	}
+
+	/* From here on it is a grid, whose columns are as wide as what is in them. */
+	@media (max-height: 520px) and (min-width: 801px) {
+		ul {
+			column-gap: clamp(20px, 3.6vw, 56px);
+		}
+
+		li {
+			width: auto;
 		}
 	}
 </style>

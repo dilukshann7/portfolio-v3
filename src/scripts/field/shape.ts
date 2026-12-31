@@ -14,9 +14,12 @@ export interface Shape {
 	grain: number;
 	/** How much finer the grains of its letters are. */
 	fine: number;
+	/** A picture in it could not be fetched. */
+	lacking?: boolean;
 }
 
 export const PARTS = "[data-field-text], [data-field-draw], [data-field-image]";
+const partsOf = (element: HTMLElement) => [...(element.matches(PARTS) ? [element] : []), ...element.querySelectorAll<HTMLElement>(PARTS)];
 
 const MAX_PIXELS = 1_300_000;
 
@@ -129,22 +132,39 @@ function drawing(key: string, box: DOMRect): Promise<Ink> | undefined {
 }
 
 const pictures = new Map<string, Promise<HTMLImageElement>>();
+const arrived = new Set<string>();
 
 /** An SVG that doesn't say how large it is can't be drawn everywhere, so that is filled in. */
 async function load(source: string) {
 	const picture = new Image();
-	picture.src = source;
 	if (/\.svg($|\?)/.test(source)) {
-		const text = await (await fetch(source)).text();
-		const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+		const answer = await fetch(source);
+		if (!answer.ok) throw new Error(`${answer.status}: ${source}`);
+		const svg = new DOMParser().parseFromString(await answer.text(), "image/svg+xml").documentElement;
 		const [, , w, h] = (svg.getAttribute("viewBox") ?? "0 0 100 100").split(/[\s,]+/).map(Number);
 		svg.setAttribute("width", String((800 * w) / Math.max(w, h)));
 		svg.setAttribute("height", String((800 * h) / Math.max(w, h)));
 		picture.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-	}
+	} else picture.src = source;
 	await picture.decode();
+	arrived.add(source);
 	return picture;
 }
+
+/** Each is fetched once. One that didn't come is tried again the next time somebody asks; null until then. */
+function pictureAt(source: string): Promise<HTMLImageElement | null> {
+	let coming = pictures.get(source);
+	if (!coming) {
+		pictures.set(source, (coming = load(source)));
+		coming.catch(() => pictures.delete(source));
+	}
+	return coming.catch(() => null);
+}
+
+/** Sends for all the pictures of an element, without waiting for them. */
+export const fetchFor = (element: HTMLElement) => partsOf(element).forEach(({ dataset: { fieldImage } }) => fieldImage && void pictureAt(fieldImage));
+/** Whether they are all there. */
+export const complete = (element: HTMLElement) => partsOf(element).every(({ dataset: { fieldImage } }) => !fieldImage || arrived.has(fieldImage));
 
 /**
  * The ink of a picture. A flat silhouette is all ink. One of several tones keeps
@@ -152,8 +172,7 @@ async function load(source: string) {
  * the figure.
  */
 async function image(source: string, box: DOMRect): Promise<Ink | undefined> {
-	if (!pictures.has(source)) pictures.set(source, load(source));
-	const picture = await pictures.get(source)!.catch(() => null);
+	const picture = await pictureAt(source);
 	const page = picture && paper(box.width, box.height);
 	if (!picture || !page) return;
 	const fit = Math.min(box.width / picture.naturalWidth, box.height / picture.naturalHeight);
@@ -170,7 +189,9 @@ async function image(source: string, box: DOMRect): Promise<Ink | undefined> {
 		solid++;
 	}
 	const whole = solid > w * h * 0.94 * page.scale ** 2;
-	const corner = (Math.ceil(((box.height - h) / 2) * page.scale + 1) * width + Math.ceil(((box.width - w) / 2) * page.scale + 1)) * 4;
+	// Half of what is left over, which can be next to nothing instead of nothing.
+	const inside = (spare: number) => Math.ceil((spare / 2) * page.scale - 1e-6) + 1;
+	const corner = (inside(box.height - h) * width + inside(box.width - w)) * 4;
 	// Behind a figure on a plate is the plate; in a crest it is whatever there is most of.
 	const ground = whole ? tone(corner) >> 4 : tones.indexOf(Math.max(...tones));
 	const apart = tones.reduce((sum, many, index) => (Math.abs(index - ground) > 1 ? sum + many : sum), 0) / (solid || 1);
@@ -226,7 +247,9 @@ async function scatter({ alpha, width, height, scale, area, left, top }: Ink, co
 
 /** The shape of an element, measured from the top left corner of `frame`. */
 export async function elementShape(element: HTMLElement, budget: number, frame = element): Promise<Shape> {
-	const parts = [...(element.matches(PARTS) ? [element] : []), ...element.querySelectorAll<HTMLElement>(PARTS)];
+	const parts = partsOf(element);
+	// All at once: on a slow line one after the other would take a while.
+	fetchFor(element);
 	await Promise.all(parts.map((part) => part.hasAttribute("data-field-text") && ready(fontOf(getComputedStyle(part)), part.textContent ?? "")));
 
 	const inks: Array<Ink & { part: HTMLElement; isText: boolean }> = [];
@@ -252,7 +275,7 @@ export async function elementShape(element: HTMLElement, budget: number, frame =
 	}
 	const points: number[] = [];
 	for (const found of inks) await scatter(found, found.area * dense(found.isText), found.isText, points);
-	return finish(points, dense(inks.every(({ isText }) => isText)), dense(true));
+	return { ...finish(points, dense(inks.every(({ isText }) => isText)), dense(true)), lacking: !complete(element) };
 }
 
 /** A line of text on its own, centred on x = 0 with its middle at y = 0. */

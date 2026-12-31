@@ -103,6 +103,18 @@
 		color: var(--soft);
 	}
 
+	/* On a slow line the scripts take seconds. This much comes up without them, so that nobody takes the dark for a page that is broken. */
+	.gate:not([data-step]) .mono {
+		visibility: visible;
+		animation: alone 1.4s ease-in-out 1.2s forwards;
+	}
+
+	@keyframes alone {
+		to {
+			opacity: 1;
+		}
+	}
+
 	.over {
 		--wait: 0.65s;
 	}

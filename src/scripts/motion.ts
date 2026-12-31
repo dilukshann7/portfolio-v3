@@ -31,10 +31,11 @@ addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: tr
 /** The page is on the move, or was a moment ago. */
 export const scrolling = () => performance.now() - scrolledAt < 200;
 
-clearTimeout(window.__motionTimer);
+const root = document.documentElement;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** Set before first paint by the boot script in Base.astro. */
-export const motionOn = () => document.documentElement.dataset.motion === "on";
+export const motionOn = () => root.dataset.motion === "on";
 
 function runOn({ selector, setup }: (typeof setups)[number]) {
 	document.querySelectorAll<HTMLElement>(selector).forEach((element) => {
@@ -66,8 +67,22 @@ export function mount<T extends HTMLElement>(selector: string, setup: Setup<T>) 
 	if (mounted === document.body) runOn(entry);
 }
 
-document.addEventListener("astro:before-swap", unmount);
+document.addEventListener("astro:before-swap", (event) => {
+	unmount();
+	// This page has stayed plain because its scripts were late. They are here now.
+	if (window.__plain) {
+		window.__plain = false;
+		if (!calm.matches) root.dataset.motion = "on";
+	}
+	// The router restores the scroll position as soon as the page is swapped.
+	const { swap } = event;
+	event.swap = () => {
+		swap();
+		window.__fit?.();
+	};
+});
 document.addEventListener("astro:page-load", () => {
+	clearTimeout(window.__plainTimer);
 	// It rolls out softly, but answers the hand at once.
 	if (motionOn() && !lenis) {
 		lenis = new Lenis({
@@ -116,15 +131,42 @@ addEventListener("click", (event) => {
    page comes up (global.css). The particles behind it never stop. */
 
 const FADE = 420;
+/** The navigation that is under way, and what has been faded out for it. */
+let leaving: Event | undefined;
+let fades: Animation[] = [];
+
+/** Nothing has come of it: the visitor went back, or the line is gone. The page comes up again as it went, and everybody takes it for a new one. */
+function stay() {
+	leaving = undefined;
+	delete root.dataset.leaving;
+	fades.forEach((fade) => fade.reverse());
+	fades = [];
+	document.dispatchEvent(new Event("astro:page-load"));
+}
 
 document.addEventListener("astro:before-preparation", (event) => {
-	if (!motionOn()) return;
+	leaving = event;
+	// Nothing on it can be clicked any more, and on a slow line the HUD shows that something is coming.
+	root.dataset.leaving = "";
+	// Another navigation takes the place of this one right away; going back to a part of this page does not.
+	event.signal.addEventListener("abort", () => setTimeout(() => leaving === event && stay()));
 	const load = event.loader;
 	event.loader = async () => {
-		document.querySelectorAll("main, [data-foot]").forEach((part) => part.animate({ opacity: 0 }, { duration: FADE, easing: "ease-in-out", fill: "forwards" }));
-		await Promise.all([load(), new Promise((resolve) => setTimeout(resolve, FADE))]);
+		if (motionOn()) {
+			document.querySelectorAll("main, [data-foot]").forEach((part) => fades.push(part.animate({ opacity: 0 }, { duration: FADE, easing: "ease-in-out", fill: "forwards" })));
+			await Promise.all([load(), new Promise((resolve) => setTimeout(resolve, FADE))]);
+		} else await load();
+		// Without a line the router leaves it to the browser to open the address. After going back that is
+		// the address already, and with a # in it nothing would come of it.
+		if (event.defaultPrevented && !event.signal.aborted && event.to.hash && location.href === event.to.href) setTimeout(() => location.reload());
 	};
 });
+document.addEventListener("astro:after-swap", () => {
+	leaving = undefined;
+	fades = [];
+});
+// Back from the browser's own page about a lost connection: this one is shown as it was left.
+addEventListener("pageshow", ({ persisted }) => persisted && leaving && stay());
 
 mount("[data-reveal]", (element) => {
 	if (!motionOn()) return;
@@ -161,8 +203,13 @@ export function whileVisible(element: Element, start: () => Cleanup): Cleanup {
 export function autoplay(element: HTMLElement, every: number, step: () => void): Cleanup {
 	if (!motionOn()) return () => {};
 	let taken = false;
-	const take = () => (taken = true);
-	const events = ["pointerdown", "keydown", "focusin"] as const;
+	let before = false;
+	const take = ({ type }: Event) => {
+		if (type === "pointerdown") before = taken;
+		// A finger that only began here has gone on to scroll the page.
+		taken = type === "pointercancel" ? before : true;
+	};
+	const events = ["pointerdown", "pointercancel", "keydown", "focusin"] as const;
 	events.forEach((name) => element.addEventListener(name, take));
 	const stop = whileVisible(element, () => {
 		// Not while the page goes by: a scene that changes has to be drawn anew.

@@ -217,6 +217,83 @@ const { slug, title, issuer, issued, expires, skills, credentialId, verification
 		height: 72%;
 	}
 
+	/* A phone on its side: everything closer together, so that it still fits under the picture. */
+	@media (max-height: 520px) and (min-width: 561px) {
+		h2 {
+			margin-top: 4px;
+			font-size: 24px;
+		}
+
+		.skills {
+			max-width: none;
+			margin-top: 4px;
+			font-size: 15px;
+			line-height: 1.4;
+		}
+
+		.pair {
+			font-size: min(14vw, 24svh);
+		}
+
+		.links,
+		.id {
+			margin-top: 0;
+		}
+
+		details {
+			margin-top: 4px;
+		}
+	}
+
+	/* Not in a window that is this low because the page is zoomed in: nobody would find them again. */
+	@media (max-height: 360px) and (pointer: coarse) {
+		.skills,
+		.id {
+			display: none;
+		}
+	}
+
+	/* Where there is too little room above the words, they step back while the certificate is
+	   out, and it takes their place: in a low window, and under a written name, which stands
+	   closer to the middle than a picture. */
+	@media (max-height: 760px) {
+		details {
+			position: relative;
+		}
+
+		.cert .paper {
+			bottom: calc(100% + 16px);
+		}
+
+		.cert :global(.words > :not(details)) {
+			transition: opacity 0.6s ease, visibility 0.6s;
+		}
+
+		:global([data-motion]) .cert:has(details[open]) :global(.words > :not(details)) {
+			visibility: hidden;
+			opacity: 0;
+		}
+	}
+
+	@media (min-width: 801px) {
+		.cert:has(.pair) details {
+			position: relative;
+		}
+
+		.cert:has(.pair) .paper {
+			bottom: calc(100% + 16px);
+		}
+
+		.cert:has(.pair) :global(.words > :not(details)) {
+			transition: opacity 0.6s ease, visibility 0.6s;
+		}
+
+		:global([data-motion]) .cert:has(.pair):has(details[open]) :global(.words > :not(details)) {
+			visibility: hidden;
+			opacity: 0;
+		}
+	}
+
 	/* On a phone the picture and the words still share one screen. */
 	@media (max-width: 800px) and (min-height: 521px), (max-width: 560px) {
 		li.cert :global(.take .view) {
@@ -285,6 +362,47 @@ const { slug, title, issuer, issued, expires, skills, credentialId, verification
 		}
 	}
 
+	/* The lowest of them: a smaller picture and closer lines, so that nothing has to be scrolled out of sight for the rest. */
+	@media (max-width: 560px) and (max-height: 620px), (max-width: 340px) {
+		li.cert :global(.take .view) {
+			gap: 12px;
+			padding-top: 52px;
+		}
+
+		li.cert :global(.view .picture) {
+			min-height: 84px;
+		}
+
+		h2 {
+			margin-top: 4px;
+			font-size: clamp(23px, 6.6vw, 27px);
+		}
+
+		.skills {
+			margin-top: 6px;
+			font-size: 15px;
+			line-height: 1.35;
+		}
+
+		.links {
+			margin-top: 2px;
+		}
+
+		.id {
+			margin-top: 0;
+			font-size: min(11.5px, 3.45vw);
+		}
+
+		details {
+			margin-top: 6px;
+		}
+	}
+
+	/* Where it still has to be scrolled, the certificate doesn't go dark with its button at the edge. */
+	:global([data-field="on"]) .cert :global(.take[data-loose]) details[open] {
+		animation: none;
+	}
+
 	@media (scripting: none) {
 		.cert :global(.view .picture) {
 			display: none;
@@ -311,11 +429,14 @@ const { slug, title, issuer, issued, expires, skills, credentialId, verification
 		const take = cert.querySelector<HTMLElement>("[data-take]")!;
 		if (!details || !paper || !image) return;
 
-		// Fetched as its take comes near, so it is there by the time it's asked for.
-		const close = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) image.loading = "eager";
-			else details.open = false;
-		});
+		// Fetched as its take comes near, so it is there by the time it's asked for. On a small phone a little of it is still there when the page rests at the next one.
+		const close = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) image.loading = "eager";
+				else details.open = false;
+			},
+			{ rootMargin: "-8% 0px" },
+		);
 		close.observe(take);
 
 		let putAway = 0;

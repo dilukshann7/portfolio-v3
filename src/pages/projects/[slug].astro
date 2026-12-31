@@ -90,7 +90,7 @@ const structuredData = {
 			<p class="lead">{project.details[0]}</p>
 		</Take>
 
-		<figure class="cover" data-field-main>
+		<figure class:list={["cover", { high: project.slug === "legisdex" }]} data-field-main>
 			<div class="frame" data-reveal><Scene project={project} /></div>
 			<figcaption class="mono" data-edge>The scene above is a simplified sketch drawn in code, with invented content. It isn’t a screenshot.</figcaption>
 		</figure>
@@ -350,6 +350,13 @@ const structuredData = {
 		outline-offset: -8px;
 	}
 
+	/* A finger needs more room than a pointer. */
+	@media (pointer: coarse) {
+		.links a {
+			min-height: 44px;
+		}
+	}
+
 	@media (max-width: 720px) {
 		.links a {
 			min-height: 44px;
@@ -360,6 +367,30 @@ const structuredData = {
 		.cover {
 			min-height: 0;
 			padding: 14svh 0;
+		}
+	}
+
+	/* A phone on its side: the scene is square there (Scene.astro), and is only of use while all of it is in view. */
+	@media (max-height: 520px) and (min-width: 481px) {
+		.cover {
+			width: min(100% - 2 * var(--edge), 70svh);
+		}
+
+		/* This one is higher than it is wide. */
+		.cover.high {
+			width: min(100% - 2 * var(--edge), 72svh);
+		}
+
+		.links {
+			margin-top: 8px;
+		}
+	}
+
+	/* Where the footer takes several lines, it needs more than what is left of so low a screen, so the name gets one for itself and is gone by the time the footer is there. */
+	@media (max-height: 520px), (max-height: 620px) and (max-width: 1020px) {
+		.next {
+			min-height: 100svh;
+			padding-bottom: calc(100svh - 150px);
 		}
 	}
 

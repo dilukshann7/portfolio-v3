@@ -39,7 +39,7 @@ export function scramble(element: HTMLElement, text: string, speed = 34): Promis
 			if (at !== last) {
 				last = at;
 				const done = Math.max(0, at - HEAD);
-				const head = [...text.slice(done, at)].map((char) => (char === " " ? char : noise())).join("");
+				const head = [...text.slice(done, at)].map((char) => (/\s/.test(char) ? char : noise())).join("");
 				shown.textContent = text.slice(0, done) + head;
 			}
 			running.set(element, requestAnimationFrame(frame));

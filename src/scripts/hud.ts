@@ -49,9 +49,6 @@ document.addEventListener("astro:before-preparation", ({ from, to }) => {
 });
 document.addEventListener("astro:after-swap", () => tune(location.pathname, isLost()));
 
-/* The gate's own script never came: the title it was holding back can form. */
-document.addEventListener("gate:gone", () => void field.then((cloud) => cloud?.follow(document.querySelector<HTMLElement>("main [data-field-main]"))));
-
 /* Keys. */
 
 const TAKES_ARROWS = "input, textarea, select, audio, video, dialog, summary, details[open], [contenteditable], [role=slider], [role=tab], [role=radio], [role=listbox], [role=menu], .scene";

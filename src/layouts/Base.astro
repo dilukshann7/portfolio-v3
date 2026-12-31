@@ -32,28 +32,63 @@ const { lost = false, foot = !lost && !["/", "/contact/"].includes(path), ...seo
 			// Before first paint: animate only if the visitor is fine with it, and
 			// show the gate once a session. Everything also works without either.
 			(() => {
-				if (window.__motionBoot) return;
-				window.__motionBoot = true;
+				if (window.__booted) return;
+				window.__booted = true;
 				const root = document.documentElement;
 				const calm = matchMedia("(prefers-reduced-motion: reduce)");
-				const apply = () => (root.dataset.motion = calm.matches ? "off" : "on");
+				const apply = () => (root.dataset.motion = calm.matches || window.__plain ? "off" : "on");
 				const canDraw = () => {
 					const gl = document.createElement("canvas").getContext("webgl2");
 					gl?.getExtension("WEBGL_lose_context")?.loseContext();
 					return !!gl;
 				};
 				apply();
-				document.addEventListener("astro:after-swap", apply);
-				// Whatever waits for a script that never arrives shows itself after all.
-				window.__motionTimer = setTimeout(() => (root.dataset.motion = "off"), 6000);
+				// Whatever waits for a script that doesn't arrive shows itself after all, and
+				// then stays as it is: a page that is being read must not start over. The next
+				// one has everything again (motion.ts).
+				const plain = () => {
+					window.__plain = true;
+					root.dataset.motion = "off";
+					delete root.dataset.field;
+					if (!document.querySelector("[data-gate-panel][data-step]")) delete root.dataset.gate;
+					flat();
+				};
+				/** Without a camera the projects on Home stand one below the other (Flight.astro). */
+				const flat = () => window.__plain && document.querySelector("[data-flight]")?.setAttribute("data-plain", "");
+				document.addEventListener("DOMContentLoaded", flat);
+				const wait = () => {
+					clearTimeout(window.__plainTimer);
+					window.__plainTimer = setTimeout(plain, 10000);
+				};
+				wait();
+				document.addEventListener("astro:after-swap", () => {
+					apply();
+					wait();
+				});
+				// Once everything runs, only Home still has words that wait for a script of its own.
+				let running = false;
+				document.addEventListener("astro:page-load", () => (running = true), { once: true });
+				const lost = new Set();
+				addEventListener(
+					"error",
+					({ target }) => {
+						if (target?.tagName !== "SCRIPT" || !target.src.startsWith(`${location.origin}/_astro/`)) return;
+						lost.add(new URL(target.src).pathname);
+						if (!running || location.pathname === "/") plain();
+					},
+					true,
+				);
+				// The router asks for a script only once. One that was lost gets another address, so that the next page that needs it can have it.
+				document.addEventListener("astro:before-swap", ({ newDocument }) =>
+					newDocument.querySelectorAll("script[src]").forEach((script) => {
+						const source = script.getAttribute("src");
+						if (lost.delete(source)) script.setAttribute("src", `${source}?${Date.now()}`);
+					}),
+				);
 				try {
 					if (!sessionStorage.getItem("entered")) {
 						if (!calm.matches && location.pathname === "/" && !location.hash && canDraw()) {
 							root.dataset.gate = "open";
-							window.__gateTimer = setTimeout(() => {
-								delete root.dataset.gate;
-								document.dispatchEvent(new Event("gate:gone"));
-							}, 6000);
 							return;
 						}
 						sessionStorage.setItem("entered", "1");
@@ -74,8 +109,29 @@ const { lost = false, foot = !lost && !["/", "/contact/"].includes(path), ...seo
 		<main id="main" tabindex="-1">
 			<slot />
 		</main>
-		{foot && <SiteFoot />}
+		{foot && <SiteFoot apart={path === "/certifications/"} />}
 		<Cursor />
+		<script is:inline>
+			// A take whose view is higher than the window can't be held still (Take.astro). That is
+			// settled here, before anything is scrolled to, and right after every change of page
+			// (motion.ts): a place on the page is only the same place while all above it is as high.
+			window.__fit ??= () => {
+				const takes = [...document.querySelectorAll("[data-take]")];
+				const loose = takes.map((take) => take.querySelector("[data-take-view]").offsetHeight > innerHeight + 1);
+				takes.forEach((take, index) => take.toggleAttribute("data-loose", loose[index]));
+			};
+			window.__fit();
+			// The browser itself only goes to the part that was asked for once all scripts are there.
+			if (location.hash) {
+				document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+				// And it does so even if the visitor has gone on from there meanwhile.
+				const part = scrollY;
+				document.addEventListener("DOMContentLoaded", () => {
+					const here = scrollY;
+					if (Math.abs(here - part) > 4) requestAnimationFrame(() => scrollTo({ top: here, behavior: "instant" }));
+				});
+			}
+		</script>
 		<script>
 			import "../scripts/motion";
 			import "../scripts/scramble";

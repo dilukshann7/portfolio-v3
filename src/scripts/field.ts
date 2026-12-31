@@ -62,11 +62,14 @@ function start(canvas: HTMLCanvasElement): Engine | null {
 	return engine;
 }
 
-/** Tells the page whether its headings are drawn here, or must show themselves. */
+/** Tells the page whether its headings are drawn here, or must show themselves. Where they already do, because all this came late, they go on doing so. */
 function show() {
-	clearTimeout((window as { __fieldTimer?: number }).__fieldTimer);
-	if (engine) root.dataset.field = "on";
+	if (engine && !window.__plain) root.dataset.field = "on";
 	else delete root.dataset.field;
+}
+
+function enter() {
+	if (!window.__plain) engine?.enter();
 }
 
 /** Outlives the engine: after a lost context the next one takes the same calls. */
@@ -95,7 +98,7 @@ let loaded = false;
 export const field: Promise<Field | null> = canvas
 	? painted().then(() => {
 			if (!start(canvas)) return null;
-			if (loaded) engine!.enter();
+			if (loaded) enter();
 			return face;
 		})
 	: Promise.resolve(null);
@@ -107,16 +110,20 @@ if (canvas) {
 		engine = null;
 		show();
 	});
-	canvas.addEventListener("webglcontextrestored", () => start(canvas)?.enter());
+	canvas.addEventListener("webglcontextrestored", () => {
+		start(canvas);
+		enter();
+	});
 	document.addEventListener("astro:before-preparation", () => engine?.leave());
 	// Going back restores the scroll during the swap, so the page has to be as tall by then as it was.
 	document.addEventListener("astro:before-swap", ({ newDocument }) => {
+		show();
 		const { field, motion } = root.dataset;
 		Object.assign(newDocument.documentElement.dataset, field && { field }, motion && { motion });
 	});
 	document.addEventListener("astro:after-swap", show);
 	document.addEventListener("astro:page-load", () => {
 		loaded = true;
-		engine?.enter();
+		enter();
 	});
 }
