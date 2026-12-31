@@ -316,7 +316,7 @@ svg {
 		}
 	}
 
-	/* On a phone the row at the bottom is as wide as the page, and its keys are higher: a list shows nothing there before it is well above them. */
+	/* On a phone the keys at the bottom are higher, and reach into the lists: those show nothing there before it is well above them. */
 	@media (prefers-reduced-motion: no-preference) and (max-width: 720px) and (min-height: 521px) {
 		[data-field="on"] [data-edge]:not(.take[data-loose] .words *) {
 			animation-name: edge-low;

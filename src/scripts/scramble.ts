@@ -1,6 +1,6 @@
 import { motionOn, mount } from "./motion";
 
-/* All of these are in the mono font, so a line keeps its width. */
+/* In the mono font a line keeps its width meanwhile. The lines of the HUD are not, and have nothing beside them that would move. */
 const NOISE = "/\\|_-=+*<>:.0179#%";
 const HEAD = 5;
 const running = new WeakMap<Element, number>();

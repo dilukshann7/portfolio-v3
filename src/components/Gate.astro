@@ -6,11 +6,7 @@
 	<p class="line" data-gate-line aria-live="polite">Welcome</p>
 	<div class="ask">
 		<p class="mono title">colombo, sri lanka</p>
-		<div class="choice title">
-			<button type="button" data-gate-loud>Enter with sound</button>
-			<i></i>
-			<button type="button" data-gate-quiet>Enter quietly</button>
-		</div>
+		<button class="title" type="button" data-gate-enter>Enter</button>
 	</div>
 	<button class="over title" type="button" data-gate-skip>skip</button>
 </div>
@@ -123,18 +119,6 @@
 		pointer-events: none;
 	}
 
-	.choice {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	.choice i {
-		width: 1px;
-		height: 16px;
-		background: var(--line);
-	}
-
 	button {
 		min-height: 44px;
 		padding: 0 14px;
@@ -148,16 +132,12 @@
 	}
 
 	button:hover,
-	[data-gate-loud] {
+	[data-gate-enter] {
 		color: var(--ink);
 	}
 
-	[data-gate-loud] {
+	[data-gate-enter] {
 		font-weight: 600;
-	}
-
-	.choice:hover [data-gate-loud]:not(:hover) {
-		color: var(--soft);
 	}
 
 	.over {

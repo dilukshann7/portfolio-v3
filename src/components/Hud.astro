@@ -24,7 +24,7 @@ const icons: Record<string, string> = {
 };
 ---
 
-<header class="hud mono" data-hud transition:persist="hud">
+<header class="hud" data-hud transition:persist="hud">
 	<div class="id">
 		<a class="name" href="/">dilukshan.dev</a>
 		<div class="more">
@@ -43,16 +43,12 @@ const icons: Record<string, string> = {
 	</div>
 
 	<nav aria-label="Main" data-stations>
+		<canvas data-comet aria-hidden="true"></canvas>
 		<a class="key" href="/" data-home hidden={path === "/"} aria-label="esc: go home">esc</a>
 		{stations.map(({ label, href }, index) => (
 			<a href={href} aria-current={lost || index !== at ? undefined : href === path ? "page" : "true"}>{label}<i></i></a>
 		))}
 	</nav>
-
-	<button class="sound" type="button" aria-pressed="false" data-sound hidden>
-		<svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5q2.5-7 5 0t5 0 5 0 5 0 5 0 5 0 5 0 5 0" vector-effect="non-scaling-stroke" /></svg>
-		sound <span data-sound-state aria-hidden="true">off</span>
-	</button>
 
 	<nav class="tune" aria-label="Previous and next page">
 		<a class="key" href={step(-1).href} data-prev aria-label={`Previous: ${step(-1).label}`}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" /></svg></a>
@@ -72,6 +68,8 @@ const icons: Record<string, string> = {
 		--keys: 28px;
 		position: relative;
 		z-index: 50;
+		font: 500 13px / 1.5 var(--sans);
+		color: var(--faint);
 		pointer-events: none;
 		transition: opacity 2.2s ease-in-out 0.5s;
 	}
@@ -91,9 +89,16 @@ const icons: Record<string, string> = {
 		position: fixed;
 	}
 
-	a,
-	button {
+	a {
 		pointer-events: auto;
+	}
+
+	.key {
+		font-family: inherit;
+	}
+
+	[data-clock] {
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* Without script nothing can step aside, so the top scrolls away with the page. */
@@ -180,8 +185,8 @@ const icons: Record<string, string> = {
 		align-items: center;
 		gap: 7px;
 		min-height: var(--row);
-		color: #b9b9c0;
-		transition: color 0.2s ease;
+		color: var(--soft);
+		transition: color 0.3s ease;
 	}
 
 	[data-stations] a:hover,
@@ -195,13 +200,62 @@ const icons: Record<string, string> = {
 		height: 5px;
 		border: 1px solid #8a8a92;
 		transform: rotate(45deg);
-		transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+		transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.7s ease 0.5s;
+	}
+
+	[data-stations] a:hover i {
+		border-color: var(--ink);
 	}
 
 	[data-stations] a[aria-current] i {
 		background: #fff;
 		border-color: #fff;
 		box-shadow: 0 0 8px 1px rgb(190 190 230 / 0.8);
+	}
+
+	/* With motion the light is made of grains, and flies from one to the next (comet.ts). They have the room to swing below the names. */
+	canvas {
+		position: absolute;
+		top: -20px;
+		right: -20px;
+		z-index: -1;
+		width: 520px;
+		height: 104px;
+		pointer-events: none;
+	}
+
+	[data-lit] a[aria-current] i {
+		opacity: 0;
+		transition-duration: 0.25s;
+		transition-delay: 0s;
+	}
+
+	/* Under the pointer a name comes apart into its colours for a moment, as in a lens. Not the current one: it would do so again when the menu moves into the new page. */
+	@media (hover: hover) {
+		:global([data-motion="on"]) [data-stations] a:not(.key, [aria-current]):hover {
+			animation: split 0.36s ease-out;
+		}
+
+		:global([data-motion="on"]) [data-stations] a:not([aria-current]):hover i {
+			animation: split-mark 0.36s ease-out;
+		}
+	}
+
+	@keyframes split {
+		from {
+			color: rgb(242 242 244 / 0.2);
+			text-shadow: -4px 0 rgb(255 96 116 / 0.8), 4px 0 rgb(96 224 240 / 0.8);
+		}
+
+		to {
+			text-shadow: 0 0 rgb(255 96 116 / 0), 0 0 rgb(96 224 240 / 0);
+		}
+	}
+
+	@keyframes split-mark {
+		from {
+			box-shadow: -3px 3px 0 -1px rgb(255 96 116 / 0.8), 3px -3px 0 -1px rgb(96 224 240 / 0.8);
+		}
 	}
 
 	/* First in the row, so the links keep their places when it comes and goes. */
@@ -211,57 +265,6 @@ const icons: Record<string, string> = {
 
 	[hidden] {
 		display: none !important;
-	}
-
-	.sound {
-		bottom: calc(var(--edge) - 8px);
-		left: calc(var(--edge) - 8px);
-		display: flex;
-		align-items: center;
-		min-height: 32px;
-		padding: 0 8px;
-		font: inherit;
-		letter-spacing: inherit;
-		color: #b9b9c0;
-		background: none;
-		border: 0;
-		cursor: pointer;
-		transition: color 0.2s ease;
-	}
-
-	.sound:hover {
-		color: #fff;
-	}
-
-	.sound svg {
-		overflow: hidden;
-		width: 30px;
-		height: 10px;
-		margin-right: 9px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.1;
-	}
-
-	.sound path {
-		transform: scaleY(0.2);
-		transform-origin: 0 5px;
-		transition: transform 0.6s var(--out);
-	}
-
-	.sound[aria-pressed="true"] path {
-		transform: none;
-		animation: roll 1.6s linear infinite;
-	}
-
-	.sound span {
-		margin-left: 0.6em;
-	}
-
-	@keyframes roll {
-		to {
-			transform: translateX(-10px);
-		}
 	}
 
 	.tune {
@@ -315,10 +318,6 @@ const icons: Record<string, string> = {
 			height: var(--keys);
 			border-radius: 10px;
 		}
-
-		.sound {
-			min-height: 44px;
-		}
 	}
 
 	@media (pointer: coarse) {
@@ -367,7 +366,7 @@ const icons: Record<string, string> = {
 	}
 
 	/* A page that takes its time: the light of its station, or its name on a phone, blinks until it is there. */
-	:global([data-leaving]) :is([data-stations] a[aria-current] i, .here) {
+	:global([data-leaving]) :is([data-stations]:not([data-lit]) a[aria-current] i, [data-lit] canvas, .here) {
 		animation: tuning 1.5s ease-in-out 0.9s infinite;
 	}
 
