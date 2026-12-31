@@ -366,8 +366,19 @@ const icons: Record<string, string> = {
 		}
 	}
 
-	/* A window this low has no room for them beside a title. The links are in the footer too. */
-	@media (max-height: 520px) {
+	/* A page that takes its time: the light of its station, or its name on a phone, blinks until it is there. */
+	:global([data-leaving]) :is([data-stations] a[aria-current] i, .here) {
+		animation: tuning 1.5s ease-in-out 0.9s infinite;
+	}
+
+	@keyframes tuning {
+		50% {
+			opacity: 0.2;
+		}
+	}
+
+	/* A window this low, or one this small and square, has no room for them beside a title. The links are in the footer too. */
+	@media (max-height: 520px), (min-width: 721px) and (max-height: 620px), (min-width: 721px) and (max-width: 860px) and (max-height: 660px) {
 		.more {
 			display: none;
 		}

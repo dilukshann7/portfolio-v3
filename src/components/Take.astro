@@ -158,6 +158,23 @@ const black = !draw && !image && !written;
 			gap: 10px;
 			padding-block: 44px 52px;
 		}
+
+		.written .view {
+			gap: 12px;
+		}
+	}
+
+	/* A small window: the picture gives way, so that it and its words are seen at once. */
+	@media (max-height: 520px), (max-width: 340px) {
+		.picture {
+			min-height: 26svh;
+		}
+	}
+
+	@media (max-height: 360px) {
+		.picture {
+			min-height: 22svh;
+		}
 	}
 
 	canvas,

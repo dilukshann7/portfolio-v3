@@ -70,7 +70,11 @@ mount("[data-facts]", (line) => {
 	let near = 0;
 	const watch = new MutationObserver(() => {
 		const now = Number(stop.style.getPropertyValue("--near"));
-		if (near < READABLE && now >= READABLE) void scramble(line, text);
+		if (near < READABLE && now >= READABLE) {
+			// It keeps its height, or the name above it would move while its place is being read.
+			line.style.minHeight = `${line.offsetHeight}px`;
+			void scramble(line, text).then(() => (line.style.minHeight = ""));
+		}
 		near = now;
 	});
 	watch.observe(stop, { attributeFilter: ["style"] });

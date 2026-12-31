@@ -38,7 +38,8 @@ const structuredData = {
 	],
 };
 
-const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
+/** Its parts, so that a long one can be broken between them. */
+const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "").split("/");
 ---
 
 <Base
@@ -53,12 +54,12 @@ const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
 		<div class="words">
 			<h1 data-field-text>Contact</h1>
 			<div data-reveal style="--delay: 500ms">
-				<a class="link email" href={`mailto:${email}`}>{email}</a>
-				<p class="text">I’m in Colombo, Sri Lanka, and available for freelance and contract work. Have something to build? Tell me about it.</p>
+				<a class="link email" data-edge href={`mailto:${email}`}>{email}</a>
+				<p class="text" data-edge>I’m in Colombo, Sri Lanka, and available for freelance and contract work. Have something to build? Tell me about it.</p>
 			</div>
 			<ul data-reveal style="--delay: 900ms">
 				{socials.map(({ label, href }) => (
-					<li><a href={href} target="_blank" rel="noreferrer"><span class="mono">{label}</span><span class="url">{shortUrl(href)}</span></a></li>
+					<li data-edge><a href={href} target="_blank" rel="noreferrer"><span class="mono">{label}</span><span class="url">{shortUrl(href).map((part, index) => <>{index > 0 && <>/<wbr /></>}{part}</>)}</span></a></li>
 				))}
 			</ul>
 		</div>
@@ -68,7 +69,7 @@ const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
 			<canvas class="island plain" data-still="sri-lanka"></canvas>
 			<div class="town"></div>
 			<div class="colombo"><i></i><i></i></div>
-			<p class="place mono"><span>Colombo</span><span>6.93 N</span><span>79.86 E</span></p>
+			<p class="place mono"><span data-edge>Colombo</span><span data-edge>6.93 N</span><span data-edge>79.86 E</span></p>
 		</figure>
 	</div>
 </Base>
@@ -268,6 +269,13 @@ const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
 		transform: scaleX(0);
 	}
 
+	/* Beside the map they never get as far as the corners, unless the page has to scroll. */
+	@media (min-width: 901px) and (min-height: 521px) {
+		li[data-edge] {
+			animation: none !important;
+		}
+	}
+
 	/* A short window: everything a little closer together, so that the links still fit. */
 	@media (min-width: 901px) and (max-height: 760px) {
 		.page {
@@ -301,9 +309,9 @@ const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
 			padding-top: 122px;
 		}
 
-		/* Small enough to leave the email address on the first screen. */
+		/* Small enough to leave the email address and the text on the first screen. */
 		.map {
-			--tall: clamp(240px, 100svh - 378px, min(46svh, 440px));
+			--tall: clamp(240px, 100svh - 412px, min(46svh, 440px));
 			grid-row: 1;
 			justify-self: center;
 			margin: 0 0 12px 56px;
@@ -328,7 +336,37 @@ const shortUrl = (href: string) => href.replace(/^https:\/\/(www\.)?|\/$/g, "");
 
 		li a {
 			grid-template-columns: 92px 1fr;
-			min-height: 48px;
+		}
+	}
+
+	/* The longest address just fits on one line. */
+	@media (max-width: 374px) {
+		li a {
+			grid-template-columns: 72px 1fr;
+			font-size: 16px;
+		}
+	}
+
+	/* A phone on its side: the island has the first screen for itself, the words begin on the next one. */
+	@media (max-height: 520px) and (max-width: 900px) {
+		.page {
+			padding-top: 56px;
+		}
+
+		.map {
+			--tall: calc(100svh - 124px);
+			margin-bottom: 68px;
+		}
+	}
+
+	@media (max-height: 520px) and (min-width: 901px) {
+		.page {
+			padding: 56px 0 72px;
+		}
+
+		.map {
+			--tall: calc(100svh - 124px);
+			align-self: start;
 		}
 	}
 </style>

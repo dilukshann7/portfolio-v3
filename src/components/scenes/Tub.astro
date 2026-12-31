@@ -93,6 +93,14 @@ const finishes = [
 			height: max(7em, 40px);
 		}
 	}
+
+	/* No room beside the buttons on a small phone on its side. */
+	@container (max-width: 260px) {
+		.hint {
+			top: 1.4em;
+			bottom: auto;
+		}
+	}
 </style>
 
 <script>
@@ -161,6 +169,7 @@ const finishes = [
 		};
 		let x = 0;
 		let moved = 0;
+		let wasTouched = false;
 		const release = (event: PointerEvent) => {
 			if (event.timeStamp - moved > 90) speed = 0;
 			held = false;
@@ -171,6 +180,7 @@ const finishes = [
 			resize.disconnect();
 			resize.observe(canvas);
 			canvas.addEventListener("pointerdown", (event) => {
+				wasTouched = touched;
 				touch();
 				held = true;
 				x = event.clientX;
@@ -189,7 +199,13 @@ const finishes = [
 				if (!running) draw();
 			});
 			canvas.addEventListener("pointerup", release);
-			canvas.addEventListener("pointercancel", release);
+			// A finger that only began here has gone on to scroll the page: it turns by itself again.
+			canvas.addEventListener("pointercancel", (event) => {
+				release(event);
+				speed = 0;
+				touched = wasTouched;
+				hint.classList.toggle("is-done", touched);
+			});
 			canvas.addEventListener("keydown", (event) => {
 				const turn = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
 				if (!turn) return;

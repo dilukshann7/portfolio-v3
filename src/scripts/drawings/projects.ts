@@ -1,4 +1,4 @@
-import { circle, lens, noise, type Pen, piece, polyline, roundBox, sheet, steps } from "./pen";
+import { circle, type Drawing, lens, noise, type Pen, piece, polyline, roundBox, sheet, steps } from "./pen";
 
 /*
  * Every drawing is put together from pieces. The highlights in data/projects.ts
@@ -443,15 +443,26 @@ const kinds = (pen: Pen) => {
 		if (i === 2) pen.line(`M${x + 4} 332h62`, 1, 3.5);
 	});
 };
-const keys = (pen: Pen) => {
-	[["Enter", "start", 52], ["Tab", "next field", 214], ["Ctrl+C", "quit", 408]].forEach(([key, act, left]) => {
-		const x = Number(left);
-		const wide = String(key).length * 10 + 18;
-		pen.box(x, 416, wide, 32, 8, 0.95, 4);
-		pen.word(String(key), x + 9, 437, 16.5, 1);
-		pen.word(String(act), x + wide + 10, 437, 16.5, 0.55);
-	});
+const SHORTCUTS: Array<[key: string, act: string, x: number]> = [["Enter", "start", 52], ["Tab", "next field", 214], ["Ctrl+C", "quit", 408]];
+const cap = (pen: Pen, key: string, x: number, y: number) => {
+	const wide = key.length * 10 + 18;
+	pen.box(x, y, wide, 32, 8, 0.95, 4);
+	pen.word(key, x + 9, y + 21, 16.5, 1);
+	return wide;
 };
+const keys = (pen: Pen) =>
+	SHORTCUTS.forEach(([key, act, x]) => {
+		const wide = cap(pen, key, x, 416);
+		pen.word(act, x + wide + 10, 437, 16.5, 0.55);
+	});
+const keysInRow = piece(42, 406, 506, 52, keys);
+/** One under the other, where letters this small could not be read. */
+const keysInColumn = sheet(214, 140, (pen) =>
+	SHORTCUTS.forEach(([key, act], i) => {
+		cap(pen, key, 8, 8 + i * 46);
+		pen.word(act, 100, 29 + i * 46, 16.5, 0.7);
+	}),
+);
 
 /** A terminal waiting for a command, and the attachment it will fetch. */
 export const termicord = sheet(640, 480, (pen) => {
@@ -479,18 +490,22 @@ export const termicord = sheet(640, 480, (pen) => {
 });
 export const termicordPrompt = piece(62, 114, 208, 198, prompt);
 export const termicordKinds = piece(66, 306, 254, 52, kinds);
-export const termicordKeys = piece(42, 406, 506, 52, keys);
+/** The second drawing takes the place of the first on an upright phone. */
+const orNarrow = (wide: Drawing, narrow: Drawing): Drawing =>
+	Object.assign((ctx: CanvasRenderingContext2D, w: number, h: number) => (window.innerWidth < 560 ? narrow : wide)(ctx, w, h), { aspect: wide.aspect });
+export const termicordKeys = orNarrow(keysInRow, keysInColumn);
 
-const progress = (pen: Pen) => {
+const track = (pen: Pen, letters: number, bright: number) => {
 	pen.line("M112 92h256", 0.5, 4);
 	["Submitted", "Checked", "Approved"].forEach((step, i) => {
 		const x = 112 + i * 128;
 		pen.clear(circle(x, 92, 13));
 		if (i < 2) pen.fill(circle(x, 92, 10), 0.95);
 		pen.line(circle(x, 92, 10), 0.95, 4);
-		pen.word(step, x - step.length * 4, 118, 13.5, 0.75);
+		pen.word(step, x - step.length * letters * 0.296, 104.5 + letters, letters, bright);
 	});
 };
+const progress = (pen: Pen) => track(pen, 13.5, 0.75);
 const homes = (pen: Pen) => {
 	[140, 258, 376].forEach((y, row) => {
 		const wall = `M90 ${y + 26}v46h68v-46`;
@@ -554,6 +569,9 @@ export const census = sheet(580, 500, (pen) => {
 	approval(pen);
 	office(pen);
 });
-export const censusProgress = piece(64, 74, 352, 54, progress);
+export const censusProgress = orNarrow(
+	piece(64, 74, 352, 54, progress),
+	piece(54, 74, 372, 56, (pen) => track(pen, 19, 0.9)),
+);
 export const censusReview = piece(66, 124, 494, 336, homes, approval);
 export const censusOffice = piece(448, 332, 136, 140, office);

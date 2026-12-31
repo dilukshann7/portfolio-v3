@@ -12,6 +12,8 @@ const facts: Record<string, string> = {
 	termicord: "a shortcut for every step",
 	"census-management-system": "from submission to approval",
 };
+/** The line may break between two facts, but not within one. */
+const whole = (fact: string) => fact.replaceAll(" ", "\u00a0");
 ---
 
 <section class="work" id="work" aria-labelledby="work-title">
@@ -25,7 +27,7 @@ const facts: Record<string, string> = {
 						<div class="words">
 							<h3 class:list={{ long: name.length > 18 }} data-field-text>{name}</h3>
 							<div class="caption" data-caption>
-								<p class="mono" data-facts>{[year, status, facts[slug]].join(" · ")}</p>
+								<p class="mono" data-facts>{[year, status, facts[slug]].map(whole).join(" · ")}</p>
 								<p class="about">{description}</p>
 								<a class="link" href={`/projects/${slug}/`}>Read the case study<span class="unseen">: {name}</span></a>
 							</div>
@@ -138,6 +140,7 @@ const facts: Record<string, string> = {
 	/* A phone on its side, or a page zoomed in. */
 	@media (max-height: 520px) {
 		.view {
+			min-height: 0;
 			padding: 40px var(--edge) 44px;
 		}
 

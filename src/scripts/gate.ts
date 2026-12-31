@@ -1,5 +1,5 @@
 import { field } from "./field";
-import { holdScroll } from "./motion";
+import { holdScroll, motionOn } from "./motion";
 import { sound } from "./sound";
 
 /* The opening, once a session: a word out of the dark, two buttons, then three
@@ -45,7 +45,7 @@ async function present(hurried: boolean) {
 
 	const cloud = await field;
 	const formed = cloud?.follow(mark, { pace: hurried ? 1.2 : PACE });
-	await (hurried ? wait(300) : Promise.race([formed, pause(CEILING)]));
+	await (hurried || !motionOn() ? wait(300) : Promise.race([formed, pause(CEILING)]));
 	show();
 }
 
@@ -67,7 +67,7 @@ async function open(gate: HTMLElement) {
 	async function say(text: string, pace = PACE) {
 		find("line").textContent = text;
 		const cloud = await field;
-		await Promise.race([cloud?.say(text, { y: Y, pace }), pause(CEILING)]);
+		if (motionOn()) await Promise.race([cloud?.say(text, { y: Y, pace }), pause(CEILING)]);
 	}
 
 	function close(hurried = true) {
@@ -159,12 +159,15 @@ async function open(gate: HTMLElement) {
 	document.querySelector("#field")?.addEventListener("webglcontextrestored", () => void say(find("line").textContent!), { signal });
 
 	// Only now do the buttons fade up: they answer from the first moment they are seen.
+	const line = gate.querySelector<HTMLElement>(".mono")!;
+	// On a slow line it is coming up by itself already (Gate.astro), and goes on from there.
+	const up = Number(getComputedStyle(line).opacity);
 	gate.dataset.step = "ask";
+	if (up) line.animate({ opacity: [up, 1] }, { duration: 750, easing: "ease-in-out" });
 	if (!(await field)) return close();
 	await pause(DARK);
 	if (!entered && !closed) void say(HELLO, SLOW);
 }
 
 const gate = document.querySelector<HTMLElement>("[data-gate-panel]");
-clearTimeout(window.__gateTimer);
 if (gate && root.dataset.gate === "open") void open(gate);

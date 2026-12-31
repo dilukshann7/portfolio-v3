@@ -112,8 +112,9 @@ main {
 .monogram {
 	width: 78px;
 	height: 78px;
-	display: grid;
-	place-items: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	border: 1px solid #deded7;
 	border-radius: 50%;
 	background: var(--surface);

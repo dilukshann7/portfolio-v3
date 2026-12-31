@@ -6,14 +6,11 @@
 
 <script is:inline>
 	// Before first paint: hide the headings that grains are about to draw, so
-	// they don't flash as plain text. Take that back if the field never starts.
+	// they don't flash as plain text. Base.astro takes that back if the field never starts.
 	(() => {
 		if (window.__fieldBoot) return;
 		window.__fieldBoot = true;
-		const root = document.documentElement;
-		if (!window.WebGL2RenderingContext) return;
-		root.dataset.field = "on";
-		window.__fieldTimer = setTimeout(() => delete root.dataset.field, 5000);
+		if (window.WebGL2RenderingContext && !window.__plain) document.documentElement.dataset.field = "on";
 	})();
 </script>
 
@@ -31,6 +28,8 @@
 		width: 100%;
 		height: 100lvh;
 		pointer-events: none;
+		/* Without motion everything has a transition, however short, and would tell its new size too late. */
+		transition: none;
 		view-transition-name: field;
 	}
 

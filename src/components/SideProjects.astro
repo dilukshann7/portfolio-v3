@@ -7,10 +7,11 @@ import { alsoBuilt } from "../data/projects";
 	<ul>
 		{alsoBuilt.map(({ name, note, href }, index) => (
 			<li data-reveal style={`--delay:${index * 90}ms`}>
+				{/* A row is higher than the edge it fades at, so what is in it also fades by itself. */}
 				<a href={href} target="_blank" rel="noreferrer" data-edge>
-					<b>{name}</b>
-					<span>{note[0].toUpperCase() + note.slice(1)}</span>
-					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" /></svg>
+					<b data-edge>{name}</b>
+					<span data-edge>{note[0].toUpperCase() + note.slice(1)}</span>
+					<svg viewBox="0 0 16 16" aria-hidden="true" data-edge><path d="M4.5 11.5l7-7M5.5 4.5h6v6" /></svg>
 				</a>
 			</li>
 		))}
@@ -34,9 +35,16 @@ import { alsoBuilt } from "../data/projects";
 	}
 
 	h2 {
-		font-size: clamp(48px, 6.4vw, 104px);
+		font-size: min(18vw, max(82px, 6.4vw), 104px);
 		line-height: 0.98;
 		letter-spacing: -0.035em;
+	}
+
+	/* In a low window the whole list only fits under a smaller title. */
+	@media (min-width: 801px) and (max-height: 800px) {
+		h2 {
+			font-size: 6.4vw;
+		}
 	}
 
 	a {
@@ -88,9 +96,9 @@ import { alsoBuilt } from "../data/projects";
 		transform: translate(2px, -2px);
 	}
 
-	@media (max-width: 800px) {
+	@media (max-height: 520px) {
 		h2 {
-			font-size: min(18vw, 88px);
+			font-size: min(18vw, 20svh);
 		}
 	}
 </style>

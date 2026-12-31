@@ -147,6 +147,30 @@ const structuredData = {
 		}
 	}
 
+	/* The smallest phone on its side, but not a page that is zoomed in: there the year and the status would be missed. */
+	@media (max-height: 360px) and (pointer: coarse) {
+		p.mono {
+			display: none;
+		}
+	}
+
+	@media (max-height: 360px) {
+		h2,
+		h2.long {
+			margin-top: 0;
+			font-size: 28px;
+		}
+
+		.about {
+			margin-top: 8px;
+			font-size: 16px;
+		}
+
+		.open {
+			margin-top: 0;
+		}
+	}
+
 	@media (max-width: 520px) {
 		.index .mono {
 			display: none;
@@ -155,6 +179,24 @@ const structuredData = {
 		.index a {
 			padding: 11px 0;
 			font-size: 16px;
+		}
+	}
+
+	/* Narrow phones: the long names are all in the second column. */
+	@media (max-width: 370px) {
+		ol {
+			grid-template-columns: 2fr 3fr;
+			gap: 0 20px;
+		}
+	}
+
+	@media (max-width: 340px) {
+		.index {
+			margin-top: 14px;
+		}
+
+		.index a {
+			padding: 9px 0;
 		}
 	}
 </style>

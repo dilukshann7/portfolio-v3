@@ -65,6 +65,81 @@ const { title, text, note } = Astro.props;
 		color: var(--soft);
 	}
 
+	/* A phone on its side. What the space above keeps clear of isn't shown there (Hud.astro). */
+	@media (max-height: 520px) {
+		.head {
+			padding: 52px var(--edge) 60px;
+		}
+
+		h1 {
+			font-size: min(12vw, 24svh);
+		}
+
+		.long {
+			font-size: min(8vw, 17svh);
+		}
+
+		.short {
+			font-size: clamp(72px, 24svh, 120px);
+		}
+
+		.below {
+			margin-top: 14px;
+		}
+
+		.text {
+			margin-top: 8px;
+			font-size: 17px;
+			line-height: 1.4;
+		}
+	}
+
+	/* The smallest phone on its side: a title of two lines still leaves room for what is under it. */
+	@media (max-height: 360px) {
+		.head {
+			padding-top: 44px;
+		}
+
+		.long {
+			font-size: min(8vw, 14svh);
+		}
+
+		.below {
+			margin-top: 4px;
+		}
+	}
+
+	/* A laptop with many bars around the page: the title gives way, so that what is under it still shows. */
+	@media (min-width: 900px) and (min-height: 521px) and (max-height: 700px) {
+		h1:not(.long, .short) {
+			font-size: 22svh;
+		}
+
+		.head:has(h1:not(.long, .short)) {
+			padding-top: 96px;
+		}
+
+		.long {
+			font-size: min(12vw, 14svh);
+		}
+	}
+
+	/* A small phone. */
+	@media (max-width: 720px) and (min-height: 521px) and (max-height: 590px) {
+		.head {
+			padding-top: 124px;
+		}
+
+		.below {
+			margin-top: 14px;
+		}
+
+		.text {
+			font-size: 17px;
+			line-height: 1.4;
+		}
+	}
+
 	/* The title gathers first; the words come up while it does. */
 	@keyframes arrive {
 		from {
